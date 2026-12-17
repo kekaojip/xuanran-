@@ -122,7 +122,7 @@ if __name__=='__main__':
         hang(w,S,cam,out)
     def wide(M,cam,out):
         hang(w,S,cam,out); M('wan',-3.55,Z+.5,eyes='wide',mouth='o',brow=.5,armL=-.5,armR=-.5); M('you',-2.4,Z-.25,eyes='open',brow=-.5,mouth='flat',armR=-1.45,handR=jue,armL=-.25); M('xun',1.05,Z,flip=True,eyes='open',mouth='smile',armR=-2.35,handR=zhudao(-40),armL=-.3,lean=-.05); put(w,S,'sword',PX,PZ-.05,cam,out,y=1.22,fl=32,key=-.1); w.bar(47,1.05,Z,cam,out)
-    a=sys.argv[1:]
+    a=sys.argv[1:]; HUD='第50天 · 好感50%'+('|炼气一层' if '甲' in a else '|炼气一层|御剑 绕树一圈' if '乙' in a else '')
     if '尺' in a: V.clean=True; go('hx_尺.jpg',look_at(-.6,2.0,-2.6,-.6,2.2,9,1250),ruler,9); V.clean=False
-    if '全' in a: go('hx_全.jpg',look_at(-1.5,1.75,-.9,-.75,2.25,9,1400),wide,8.5,hud='第50天 · 好感50%',cue='师兄砍饼，你在三步外用剑拦。')
-    if '近' in a: go('hx_近.jpg',look_at(-1.2,1.35,2.65,-.62,1.42,8,1400),wide,5,hud='第50天 · 好感50%',cue='一连十刀，饼连个口子都没有。')
+    if '全' in a: go('hx_全.jpg',look_at(-1.5,1.75,-.9,-.75,2.25,9,1400),wide,8.5,hud=HUD,cue='师兄砍饼，你在三步外用剑拦。')
+    if '近' in a: go('hx_近.jpg',look_at(-1.2,1.35,2.65,-.62,1.42,8,1400),wide,5,hud=HUD,cue='一连十刀，饼连个口子都没有。')

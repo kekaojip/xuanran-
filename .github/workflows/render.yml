@@ -1,0 +1,33 @@
+name: render
+on:
+  push:
+    branches: [main]
+    paths: ['ep05/job.sh']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: render
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin ffmpeg fonts-noto-cjk fonts-noto-cjk-extra gcc
+          pip install --quiet numpy opencv-python-headless pillow
+      - uses: actions/cache@v4
+        with:
+          path: ep05/src/T_*.png
+          key: tex-${{ hashFiles('ep05/src/*.py') }}
+          restore-keys: tex-none
+      - name: 渲染
+        run: |
+          nproc; mkdir -p out; export OUT="$PWD/out"
+          cd ep05/src && time bash ../job.sh
+      - name: 成片放到 out 分支
+        run: |
+          cd out && git init -q -b out && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "渲染结果 ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out

@@ -133,7 +133,12 @@ class View:
         if (k,T) not in s.tx:
             o=Image.new('RGBA',(3840,2160),(0,0,0,0)); p=ImageDraw.Draw(o)
             if k=='cue': F=ImageFont.truetype(FN+'NotoSansCJK-Black.ttc',120,index=2); T2=T.rstrip('。'); w=p.textlength(T2,font=F); assert w<2760,'字幕太长：'+T; X=1920-w/2; Y=1922; p.rounded_rectangle([X-36,Y-12,X+w+36,Y+152],26,fill=(24,28,28,150)); p.text((X,Y-22),T2,font=F,fill='white',stroke_width=7,stroke_fill=(20,20,20,255))
-            else: F=ImageFont.truetype(FN+'NotoSerifCJK-Black.ttc',72,index=2); w=p.textlength(T,font=F); X,Y=76,64; p.rounded_rectangle([X,Y,X+w+104,Y+124],12,fill=(34,44,44,185)); p.rectangle([X+10,Y+10,X+w+94,Y+114],outline=(226,201,148,190),width=3); p.rectangle([X+28,Y+32,X+40,Y+92],fill=(190,66,46,255)); p.text((X+62,Y+6),T,font=F,fill=(250,242,222,255))
+elif '|' in T: # 两行牌：上行天数好感，下行 修为|本事（本事可不写）
+                A,B,*C=T.split('|'); F=ImageFont.truetype(FN+'NotoSerifCJK-Black.ttc',72,index=2); F2=ImageFont.truetype(FN+'NotoSerifCJK-Black.ttc',60,index=2); X,Y=76,64; w1=p.textlength(A,font=F); wb=p.textlength(B,font=F2); C=C[0] if C else ''; w2=wb+(76+p.textlength(C,font=F2) if C else 0); w=max(w1,w2)
+                p.rounded_rectangle([X,Y,X+w+104,Y+222],12,fill=(34,44,44,185)); p.rectangle([X+10,Y+10,X+w+94,Y+212],outline=(226,201,148,190),width=3); p.rectangle([X+28,Y+32,X+40,Y+92],fill=(190,66,46,255)); p.text((X+62,Y+6),A,font=F,fill=(250,242,222,255)); p.line([X+28,Y+116,X+w+76,Y+116],fill=(226,201,148,110),width=2)
+                p.rectangle([X+28,Y+136,X+40,Y+192],fill=(86,164,150,255)); p.text((X+62,Y+114),B,font=F2,fill=(184,230,214,255))
+                if C: p.ellipse([X+62+wb+32,Y+158,X+62+wb+44,Y+170],fill=(226,201,148,220)); p.text((X+62+wb+76,Y+114),C,font=F2,fill=(250,242,222,255))
+                        else: F=ImageFont.truetype(FN+'NotoSerifCJK-Black.ttc',72,index=2); w=p.textlength(T,font=F); X,Y=76,64; p.rounded_rectangle([X,Y,X+w+104,Y+124],12,fill=(34,44,44,185)); p.rectangle([X+10,Y+10,X+w+94,Y+114],outline=(226,201,148,190),width=3); p.rectangle([X+28,Y+32,X+40,Y+92],fill=(190,66,46,255)); p.text((X+62,Y+6),T,font=F,fill=(250,242,222,255))
             a=np.array(o.resize((1920,1080),Image.LANCZOS)).astype(np.float32); al=a[...,3:]; im=np.dstack([a[...,2::-1]*al/255,al]).round().astype(np.uint8); ys=np.where(al[...,0].any(1))[0]; xs=np.where(al[...,0].any(0))[0]; s.tx[k,T]=(im[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1],int(xs[0]),int(ys[0]))
         return s.tx[k,T]
 def film(fn,frames,n,fps=25,step=1): # frames(i)→画面；step=5 先出每秒 5 帧的草片看节奏
