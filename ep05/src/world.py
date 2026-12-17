@@ -75,7 +75,7 @@ class World:
         k=1.75/300*size; s.bill(pose(who,o),x,z,420*k,340*k,cam,y=y-12*k+dy,ground=y,fl=1,L=L,flip=flip,rot=rot,piv=(0,12*k),out=out)
     def bar(s,pct,x,z,cam,out,y=2.15,a=1.): # 头顶好感条
         if a<=.02: return
-        def d(g): w,h=110,22; g.add(f'<rect x="4" y="5" width="{w}" height="{h}" rx="11" fill="#efe6cf" stroke="{people.INK}" stroke-width="3"/><rect x="8" y="9" width="{max(6,(w-8)*pct/100):.1f}" height="{h-8}" rx="7" fill="#d9784f"/>'+''.join(f'<path d="M{8+i*10.2:.1f} 9v{h-8}" stroke="#b9a888" stroke-width=".8" opacity=".7"/>' for i in range(1,10))+f'<text x="{w+12}" y="24.5" font-family="Noto Sans CJK SC" font-weight="900" font-size="23" fill="#c4502e" stroke="#fff8e6" stroke-width="4" paint-order="stroke">{pct:g}%</text>')
+        def d(g): w,h=110,22; g.add(f'<rect x="4" y="5" width="{w}" height="{h}" rx="11" fill="#efe6cf" stroke="{people.INK}" stroke-width="3"/><rect x="8" y="9" width="{0 if pct<.5 else max(6,(w-8)*pct/100):.1f}" height="{h-8}" rx="7" fill="#d9784f"/>'+''.join(f'<path d="M{8+i*10.2:.1f} 9v{h-8}" stroke="#b9a888" stroke-width=".8" opacity=".7"/>' for i in range(1,10))+f'<text x="{w+12}" y="24.5" font-family="Noto Sans CJK SC" font-weight="900" font-size="23" fill="#c4502e" stroke="#fff8e6" stroke-width="4" paint-order="stroke">{pct:g}%</text>')
         a*=max(1.,math.hypot(x-cam[0],z-cam[2])/10) # 远处的条不至于小到看不清
         s.bill(live(('bar',round(pct,1)),lambda:svgimg(200,34,d,2.6)),x,z,.95*a,.16*a,cam,y=y,ax=.36,fl=36,key=-.4,L=(1.04,0),out=out)
 def pack(L):

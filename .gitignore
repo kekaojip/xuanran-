@@ -2,3 +2,7 @@ T_*.png
 *.so
 __pycache__/
 *.mp4
+mem/
+seg/
+*.wav
+out/

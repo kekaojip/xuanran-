@@ -1,0 +1,42 @@
+name: film
+on:
+  push:
+    branches: [main]
+    paths: ['ep05/整片.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: film
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      matrix: {p: [0, 1, 2]}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin ffmpeg fonts-noto-cjk fonts-noto-cjk-extra gcc
+          pip install --quiet numpy opencv-python-headless pillow
+      - run: cd ep05/src && time python3 bake_all.py
+      - run: cd ep05/src && time bash part.sh ${{ matrix.p }} 3
+      - uses: actions/upload-artifact@v4
+        with: {name: 'seg${{ matrix.p }}', path: ep05/src/seg, retention-days: 3, compression-level: 0}
+  join:
+    needs: part
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg librsvg2-bin fonts-noto-cjk gcc
+          pip install --quiet numpy scipy opencv-python-headless pillow
+      - uses: actions/download-artifact@v4
+        with: {path: ep05/src/seg, merge-multiple: true}
+      - run: cd ep05/src && bash join.sh
+      - run: |
+          cd out && git init -q -b out && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "第5集整片 ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out
