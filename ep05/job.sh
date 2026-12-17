@@ -2,3 +2,4 @@
 set -e
 python3 sets3.py 近 甲; cp hx_近.jpg "$OUT/hud_jia.jpg"
 python3 sets3.py 近 乙; cp hx_近.jpg "$OUT/hud_yi.jpg"
+# 2026-12-17 修为牌样图
