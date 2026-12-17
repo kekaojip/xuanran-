@@ -112,7 +112,7 @@ def hang(w,S,cam,out,x=PX,y=.95,sway=0.,a=2.80): # 饼：y 是饼心高度，跟
     put(w,S,'bing',x,PZ,cam,out,y=y-.18,key=-.02,fl=1); t,b,c=S['rope']; w.bill(t,x,PZ,b,a-y-.16,cam,y=y+.16,out=out,fl=0)
 def huaye(w,S,t,cam,out,n=22):
     q=np.random.RandomState(3)
-    for k in range(n): T=q.uniform(5,10); u=((t+q.uniform(0,T))%T)/T; put(w,S,'hleaf',TREEX+q.uniform(-5,3)-1.2*u,PZ+q.uniform(-3,3),cam,out,y=5.5*(1-u),fl=0,rot=u*8*q.choice([-1,1]),piv=(0,.03))
+    for k in range(n): T=q.uniform(5,10); u=((t+q.uniform(0,T))%T)/T; put(w,S,'hleaf',TREEX+q.uniform(-5,3)-1.2*u,PZ+q.uniform(.35,4.2),cam,out,y=5.5*(1-u),fl=0,rot=u*8*q.choice([-1,1]),piv=(0,.03))
 
 # ---------- 其他定妆 ----------
 people.CAST['wuf']=dict(cloth='#b8994c',light='#d2b56c',belt='#4f6b4a',hair='#4b4c4a',tie='#4f6b4a') # 吴风：传功师兄，小胡子，墨绿腰带
