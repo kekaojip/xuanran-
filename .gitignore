@@ -1,0 +1,4 @@
+T_*.png
+*.so
+__pycache__/
+*.mp4
