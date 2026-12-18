@@ -142,6 +142,6 @@ class View:
             a=np.array(o.resize((1920,1080),Image.LANCZOS)).astype(np.float32); al=a[...,3:]; im=np.dstack([a[...,2::-1]*al/255,al]).round().astype(np.uint8); ys=np.where(al[...,0].any(1))[0]; xs=np.where(al[...,0].any(0))[0]; s.tx[k,T]=(im[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1],int(xs[0]),int(ys[0]))
         return s.tx[k,T]
 def film(fn,frames,n,fps=25,step=1): # frames(i)→画面；step=5 先出每秒 5 帧的草片看节奏
-    p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1920x1080 -r {fps/step:g} -i - -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -movflags +faststart {fn}'.split(),stdin=subprocess.PIPE)
+    p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1920x1080 -r {fps/step:g} -i - -c:v libx264 -preset veryfast -crf 20 -maxrate 3500k -bufsize 7000k -pix_fmt yuv420p -movflags +faststart {fn}'.split(),stdin=subprocess.PIPE)
     for i in range(0,n,step): p.stdin.write(frames(i).tobytes())
     p.stdin.close(); assert p.wait()==0

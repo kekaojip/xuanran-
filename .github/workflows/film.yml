@@ -10,17 +10,19 @@ concurrency: film
 jobs:
   part:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
-      matrix: {p: [0, 1, 2]}
+      matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
     steps:
       - uses: actions/checkout@v4
+      - name: 取现成的贴图（tex 分支），缺的会当场补画
+        run: |
+          git fetch -q --depth 1 origin tex && git show FETCH_HEAD:tex.tar | tar x -C ep05/src
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq librsvg2-bin ffmpeg fonts-noto-cjk fonts-noto-cjk-extra gcc
+          sudo apt-get install -y -qq --no-install-recommends librsvg2-bin ffmpeg fonts-noto-cjk fonts-noto-cjk-extra gcc
           pip install --quiet numpy opencv-python-headless pillow
-      - run: cd ep05/src && time python3 bake_all.py
-      - run: cd ep05/src && time bash part.sh ${{ matrix.p }} 3
+      - run: cd ep05/src && time bash part.sh ${{ matrix.p }} 10
       - uses: actions/upload-artifact@v4
         with: {name: 'seg${{ matrix.p }}', path: ep05/src/seg, retention-days: 3, compression-level: 0}
   join:
