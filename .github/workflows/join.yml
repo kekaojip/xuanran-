@@ -1,9 +1,9 @@
-# 只重新接片、混音：画面用以前渲好的那次。ep06/接片.txt 最后一行写那次运行的编号
+# 只重新接片、混音：画面用以前渲好的那次。ep08/接片.txt 最后一行写那次运行的编号
 name: join
 on:
   push:
     branches: [main]
-    paths: ['ep06/接片.txt']
+    paths: ['ep08/接片.txt']
 permissions:
   contents: write
   actions: read
@@ -14,15 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: r
-        run: echo "id=$(tail -1 ep06/接片.txt)" >> $GITHUB_OUTPUT
+        run: echo "id=$(tail -1 ep08/接片.txt)" >> $GITHUB_OUTPUT
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg librsvg2-bin fonts-noto-cjk gcc
           pip install --quiet numpy scipy opencv-python-headless pillow
       - uses: actions/download-artifact@v4
-        with: {path: ep06/src/seg, merge-multiple: true, run-id: '${{ steps.r.outputs.id }}', github-token: '${{ github.token }}'}
-      - run: cd ep06/src && bash join.sh
+        with: {path: ep08/src/seg, merge-multiple: true, run-id: '${{ steps.r.outputs.id }}', github-token: '${{ github.token }}'}
+      - run: cd ep08/src && bash join.sh
       - run: |
           cd out && git init -q -b out && git add -A
-          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "第6集整片 ${GITHUB_SHA::7}"
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "第8集整片 ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out
