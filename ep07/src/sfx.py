@@ -195,11 +195,26 @@ def walkto(b0,f0,b1,f1,ev=.3,g=.3,k=step,g1=None): st(T(b0,f0),T(b1,f1),ev,g,k,g
 def boom(): y=thud(.7,48)*1.1; n=int(.35*SR); q=t(.35); y[:n]+=bp(rng.standard_normal(n),180,2600)*np.exp(-q*16)*1.1; return verb(y,.3)
 def paper(d=.3): return rustle(d)
 def coins(b,f,n,dt=.09,g=.3): [put(clink(1500+90*i),T(b,f)+i*dt,g) for i in range(n)]
+# 能用真录的换成真录的，音量跟原来合成的对齐
+import realsfx
+def _r(n,old,k=1.,rate=1.):
+    p=float(np.abs(old).max())*k
+    def f(*a,**q): y=realsfx.snd(n); y=np.interp(np.arange(0,len(y)-1,rate),np.arange(len(y)),y); return y*p
+    return f
+_th=thud; _d=_r('软东西落地',_th(.3,80)); _sh=shing; _kn=_r('拔刀',_sh(),.7)
+step=_r('脚步_泥地',step(),1.1); _ss=stonestep; stonestep=_r('脚步_石板',_ss(),1.2); rustle=_r('衣服摩擦',rustle(),1.2); paper=_r('纸',paper(),1.2); plank=_r('木板震',plank()); knock=_r('木头_中',knock()); slap=_r('拳打中_轻',slap())
+def thud(d=.35,f=62): return _th(d,f) if f<70 else _d()
+def shing(): return mix(_sh()*.75,_kn())
+def swish(d=.35): return mix(whoosh(d,1500,7000,.3)*.9,rustle()*.4)
+def st(a,b,ev=.36,g=.4,kind=None,g1=None): steps(sfx,a,b,ev,g,kind=kind or stonestep,g1=g1)
+def walkto(b0,f0,b1,f1,ev=.3,g=.3,k=None,g1=None): st(T(b0,f0),T(b1,f1),ev,g,k or step,g1)
+R_=lambda n,at,g=1.,rate=1.: put((lambda y:np.interp(np.arange(0,len(y)-1,rate),np.arange(len(y)),y))(realsfx.snd(n)),at,g)
 # 一
-put(day_card(),.05,.2); put(paper(.4),T(0,.18),.45); put(low_sting(),T(0,.5),.22); put(thud(.4,55),T(1,.12),1.); put(paper(.3),T(2,0),.3); put(pop(400,250,.12),T(3,.5),.2)
-h=T(6)-T(4)
-for i in range(2): walkto(4,0,4,.3) if i==0 else None; a=T(4)+i*h*.46; st(a,a+h*.22,.17,.34); put(murmur(h*.2,300,1600),a+h*.2,.22); st(a+h*.44,a+h*.7,.17,.28)
-walkto(5,.75,6,.18,.3,.34); coins(6,.35,6,(T(6,1)-T(6))*.07,.36); put(rustle(.3),T(7,.02),.3); put(pop(520,760,.12),T(9,.5),.2)
+R_('挥动',.03,.9,.55); R_('拔刀',.02,.35); R_('纸',.10,.35); R_('木板震',.46,1.,.85); R_('木头_重',.46,1.); R_('刀砍木头',.45,.8); R_('铁器_轻',.48,.22); R_('布料',.36,.5); put(low_sting(),T(0,.62),.16)
+z_=T(1,.18); R_('身体倒地',z_,1.); R_('木头_中',z_,.75,.8); d_=T(1,.45); R_('软东西落地',d_+.39,.75); R_('软东西落地',d_+.575,.4); R_('软东西落地',d_+.74,.2)
+[R_('脚步_泥地',t_,.5) for t_ in np.arange(T(1,.95)+.05,T(2,.45),.33)]; R_('挥动',T(4,.1),.28,.5)
+for i in range(3): t_=T(4,.55)+i*.5; R_('布料',t_,.55); R_('挥动',t_+.05,.4,.8); R_('衣服摩擦',t_+.25,.28); put(pop(420+80*i,640+80*i,.1),t_+.2,.2)
+[R_('脚步_泥地',t_,.45) for t_ in np.arange(T(6)-.05,T(6,.16),.2)]; coins(6,.35,6,(T(6,1)-T(6))*.07,.30); R_('钱币灵石',T(6,.33),.4); R_('衣服摩擦',T(7,.06),.4); put(pop(520,760,.12),T(9,.5),.2)
 put(scribble(1.4),T(10,.15),.55); [put(paper(.25),T(10,.1+.3*i),.38) for i in range(3)]; [put(ding(392+60*i,1.,.2),T(*q),.24) for i,q in enumerate(((12,.05),(13,.1),(15,.05)))]; put(heartbeat(),T(15,.6),.35)
 [put(pop(420+80*i,640+80*i,.1),T(16,.15+.12*i),.28) for i in range(3)]; [put(paper(.3),T(18,.12+.10*i),.4) for i in range(3)]; put(breath(.6),T(19,.3),.35); put(paper(.35),T(21,.1),.5); put(paper(.25),T(22,.1),.35); put(clink(900),T(23,.1),.5); put(whoosh(.5,300,2600),T(24,.02),.35); put(ding(523,1.6,.3),T(24,.4),.3); put(memory_in(.7),T(25)-.2,.2); put(low_sting(),T(25,.3),.25)
 # 二
@@ -233,6 +248,6 @@ walkto(107,0,107,.75,.36,.3); walkto(107,.5,107,.92,.17,.34); [put(rustle(.3),T(
 put(day_card(),T(111)-.1,.14); walkto(111,0,111,.38,.34,.24,stonestep); put(creak(.6,160,260),T(111,.36),.35); put(paper(.3),T(111,.5),.4); put(sparkle(.8,9),T(111,.55),.3); put(low_sting(),T(112,.0),.35); put(glowhum(T(116,.6)-T(112),392),T(112),.10); put(memory_in(.5),T(113,.08),.14); put(sparkle(.6,7),T(114,.0),.25); put(heartbeat(),T(115,.1),.5); put(paper(.3),T(116,.6),.45); put(fireburst(1.),T(117,.45),.35); put(crackle(1.2,24),T(117,.5),.3); put(drone(TOTAL-T(116)),T(116),.3); put(heartbeat(),T(117,.3),.5); put(heartbeat(),T(117,.75),.5); put(low_sting(),T(117,1)-1.2,.35)
 def am(a,b,f,g=1.): d=b-a; d>.2 and put(fade(f(d),.25,.25),a,g,amb)
 out_=lambda d:wind(d)*.6+birds(d,1.1)*.5; room=lambda d:roomtone(d)+birds(d,.5)*.12; night=lambda d:roomtone(d)+crickets(d)*.5; tea=lambda d:wind(d)*.5+birds(d,.8)*.4+murmur(d,250,1200)*.12+crackle(d,6)*.10; wall_=lambda d:wind(d)*.5+roomtone(d)*.5
-for a,b,f in ((0,4,room),(4,10,out_),(10,16,room),(16,19,out_),(19,30,room),(30,33,out_),(33,35,out_),(35,36,night),(36,40,out_),(40,55,tea),(55,59,out_),(59,83,wall_),(83,105,out_),(105,107,night),(107,111,out_),(111,118,night)): am(T(a)-.1,(T(b) if b<118 else TOTAL)+.1,f)
+for a,b,f in ((0,10,out_),(10,16,room),(16,19,out_),(19,30,room),(30,33,out_),(33,35,out_),(35,36,night),(36,40,out_),(40,55,tea),(55,59,out_),(59,83,wall_),(83,105,out_),(105,107,night),(107,111,out_),(111,118,night)): am(T(a)-.1,(T(b) if b<118 else TOTAL)+.1,f)
 def save(n,x,p): x=norm(x[:int(TOTAL*SR)],p); x=np.stack([x,x],1); w=wave.open(n,'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype(np.int16).tobytes()); w.close()
 save('sfx.wav',np.tanh(sfx*1.1),.9); save('amb.wav',amb,.9); print('ok',TOTAL)

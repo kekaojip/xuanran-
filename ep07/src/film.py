@@ -9,6 +9,10 @@ def prep7(S):
     _p6(S); tian7(S)
     if 'jing' not in S: S['jing']=(bake('jings',120,120,lambda g:mirror(g,60,60,52),4),.22,.22); S['xue']=(bake('xue',80,40,lambda g:[g.fill(El(x,y,r*1.6,r*.7,20),'#8a1f18',1,0) for x,y,r in ((34,22,12),(60,14,5),(14,30,4))],3),.30,.15); S['xiu']=(bake('xiu',220,110,lambda g:(g.shp(cr([[12,78,1],[40,40],[96,26],[150,22],[168,34,1],[158,46,1],[176,52,1],[160,66,1],[172,80,1],[150,90],[90,96],[36,98]],4,True),'#5d6672',4,BR),g.ln(cr([[22,70],[34,84],[40,98]],4),7,'#3f8a80',1,0,0),g.ln(cr([[60,44],[96,52],[130,48]],5),2.6,'#3c434d',.9,.1,.3),g.ln(cr([[56,72],[100,78],[138,70]],5),2.6,'#3c434d',.9,.1,.3),g.shp(cr([[148,22,1],[168,34,1],[158,46,1],[176,52,1],[160,66,1],[172,80,1],[150,90,1],[138,70],[144,48]],4,True),'#1f1b1a',2,BR),[g.ln(np.array([[a_,b_],[a_+7,b_+5]],float),4,'#f08a3c',1,0,0) for a_,b_ in ((150,40),(158,62),(148,80))]),3),.55,.27); S['bx2']=(bake('bx2',300,120,lambda g:[g.ln(np.array([[a,b],[c,d]],float),5,'#8a5a34',1,.1,.2) for a,b,c,d in ((20,90,70,80),(110,100,150,86),(200,84,250,98),(80,60,120,66),(160,50,196,58))],2),.9,.36)
 lib6.prep=prep7; lib6.SETS6=SETS7
+def prepo(S):
+    prep7(S)
+    if 'xuan' not in S: S['xuan']=(bake('xuand',420,560,lambda g:xuan(g),2.4),.74,.99); S['sha']=(bake('shad',210,210,lambda g:(g.ln(El(105,105,88,88),11,'#c4332a',1,0,0),g.add(f'<text x="105" y="140" {SF} font-size="96" text-anchor="middle" fill="#c4332a">杀</text>')),2),.46,.46); S['bishou']=(bake('bishou',180,62,lambda g:bishou(g),4),.60,.207)
+lib6.prep=prepo
 # ---------- 画面上的东西 ----------
 def mirror(g,x,y,R,ink_=None): # 巴掌大的铜镜背面：一圈手指，十个位置缺一根
     c=lambda a:ink_ or a; g.shp(El(x,y,R,R,60),g.rg([(0,'#e0b76c'),(.7,'#b07c3a'),(1,'#7d5326')],x-R*.3,y-R*.3,R*1.4) if not ink_ else '#3a3532',max(1.4,R*.035),BR); g.ln(El(x,y,R*.88,R*.88,60),max(1,R*.03),c('#6b4a22') if not ink_ else '#d8cfb8',.9,0,0); g.shp(El(x,y,R*.20,R*.20,30),c('#c9974c'),max(1,R*.025),BR); g.shp(El(x,y,R*.08,R*.08,20),c('#6b4a22'),1,BR)
@@ -122,18 +126,49 @@ def _(c): k=ease((c.t-.7)/.5); X=.1-.5*k; c.P('bing',X,PZ,1.1,y=1.15,key=-.02); 
 @mem('san','TT',DAY,(R_(.2,1.7,.6,.2,1.5,5.4,1330),R_(.2,1.7,.9,.2,1.5,5.4,1330)),3.6,4.8)
 def _(c): [SANS(c,x+.5*c.t,5.5+.1*i,n,walk=True,eyes='open',mouth='flat') for i,(n,x) in enumerate((('san1',-1.5),('san2',-.5),('san3',.5)))]
 # ================= 一 · 悬赏 =================
-@tk(0,0,3,1,'TP',TPD,[(0,0,R_(-.3,1.5,-.9,-.2,1.25,3.5,1340),4.3),(3,1,R_(-.3,1.42,-.2,-.25,1.2,3.4,1380),3.7)])
-def _(c):
-    f=c.T; duo(c,dict(eyes='open' if f<T(1) else 'wide' if f<T(2) else 'half',mouth=say(c,(2,.4,.95),e='flat'),look=(3,3) if f<T(2) else (0,0),lean=.10),dict(eyes='half',mouth='talk' if f<T(1,.9) and int(f*6)%2 else say(c,(3,.5,.9),e='flat'),armR=-1.1-.25*math.sin(c.t*5)*(f<T(2)),eR=-.7,tilt=.16*abs(math.sin(c.at(3,.45)*7))*has(c,3,.45,1)))
-    a=c.on(0,.18,.35)*(1-c.on(2,.0,.3)); z=c.on(1,.1,.14); s=f-T(1,.15); c.post(lambda V:poster(V,a,1330,60)); 0<=s<.4 and c.post(lambda V:shake(V,9*math.exp(-s*9),c.T)); a>0 and z>0 and c.post(lambda V:ov(V,pic('yin',210,210,lambda g:(g.ln(El(105,105,88,88),10,'#c4332a',1,0,0),g.add(f'<text x="105" y="138" {SF} font-size="92" text-anchor="middle" fill="#c4332a">杀</text>')),1.2),1590-20*(1-z),215-20*(1-z),a*z*.92))
-@tk(4,0,9,1,'TT',DAY,[(4,0,R_(-.2,1.8,-.4,-.1,1.7,6,1320),6),(6,.0,R_(.1,1.65,1.0,.2,1.45,5.5,1350),4.6),(7,1,R_(.2,1.6,1.8,.25,1.35,5.5,1380),3.8),(9,1,R_(.15,1.6,2.0,.2,1.35,5.5,1390),3.6)],fade=.4)
-def _(c): # 三个杀手挨个来报信
-    f=c.T; h=T(6)-T(4); W=-.55
-    TM(c,'wan',W,5.55,eyes=('open','wide','half')[int((f-T(4))/h*3)%3] if f<T(6) else 'wide' if f<T(7) else 'open' if f<T(9,.5) else 'half',mouth=say(c,(8,0,1),e='o' if f<T(7) else 'flat'),armR=-.3,armL=-.2,tilt=.05*math.sin(c.t*3))
-    for i,n in enumerate(('san1','san2')):
-        t0=T(4)+i*h*.46; x,z=2.9-2.15*ease((f-t0)/(h*.22)),5.6; out=ease((f-t0-h*.44)/(h*.28)); x+=3.2*out
-        if f>t0-.05 and x<4.6: SANS(c,x,z,n,walk=(f<t0+h*.22) or out>0,run=1,flip=out<=0,eyes='open',mouth='talk' if out<=0 and int(f*9)%2 else 'flat',armR=-2.1 if out<=0 and f>t0+h*.2 else -.2,eR=-1.2,lean=.16*(out<=0),armL=-.2)
-    x,z,_,w,d=way(c,(5,.75,3.8,5.6),(6,.18,.78,5.6)); bag=c.on(6,.22,.3)*(1-c.on(7,.0,.3)); pull=has(c,7,0,1); f>T(5,.7) and SANS(c,x,z,'san3',walk=w,flip=True,eyes='open' if f<T(9) else 'happy',mouth=say(c,(7,.0,.9),(9,.02,.95),e='flat'),armR=-.2-1.0*bag-1.2*pull-(1.1+.25*math.sin(c.t*7))*has(c,9,0,1),eR=-.8 if bag>.3 else -.3,handR=dkk if bag>.3 else None,lean=.10*pull)
+def qiao(P,O,ink,G,E): P('M-5 36L8 36L6 74Q1 80 -3 74Z','#6b3f2a',ink,1.8); P('M-5 42L8 42M-4 66L6 66',None,'#c9a661',2.4); O(1.5,36.5,5,2.2,'#241a16',None) # 空刀鞘
+def bishou(g): g.shp(cr([[62,20,1],[130,17],[172,31,1],[130,45],[62,42,1]],6,True),g.lg([(0,'#f4f6f5'),(.5,'#c3cccd'),(1,'#8f9a9c')],0,16,0,46),2.4,BR); g.ln(np.array([[68,31.],[158,31]]),1.6,'#7c878a',.9,.1,.3); g.shp(np.array([[54,12.],[63,12],[63,50],[54,50]]),'#b08a4a',2,BR); g.shp(np.array([[16,24.],[54,23],[54,39],[16,38]]),'#6b3f2a',2,BR); [g.ln(np.array([[x_,24.],[x_+5,38]]),1.8,'#3f241a',.9,0,0) for x_ in (22,31,40)]
+def dagger(c,x,y,z,r=0.,s=1.): t,a,b=c.S['bishou']; a*=s;b*=s; c.w.bill(t,x,z,a,b,c.cam,y=y-b/2,fl=32,key=-.14,rot=r,piv=(0,b/2),flip=True,out=c.out,L=(1.05,0))
+def xuan(g):
+    g.shp(cr([[8,10,1],[210,4],[412,12,1],[418,290],[410,552,1],[200,558],[10,548,1],[4,280]],6,True),'#f3e8c8',4,'#6b5a48')
+    tx=lambda s,x,y,q,c:g.add(f'<text x="{x}" y="{y}" {SF} font-size="{q}" text-anchor="middle" fill="{c}">{s}</text>'); tx('悬 赏',210,112,56,'#a8321f')
+    q=dict(people.LOOK['wan'],eyes='open',mouth='smile',rig=dict(lean=0,tilt=0,hx=0,hy=0,stR=1,stL=1,hem=0,fA=(-13,0),fB=(13,0),sR=-.1,eR=-.35,sL=.2,eL=-.35,iR=-.25,iL=.12,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in (-20,-15))),contact=0,t=0.); person_rig(g,205,410,265,1,'wan',q)
+    tx('万小山',210,462,50,'#3a3028'); tx('灵石三十块',210,524,44,'#a8321f')
+def ring_s(F,J,x,y,z,u):
+    for i in range(12): a=i*.5236; r0,r1=.28+.25*u,.28+.25*u+.22*(1-u); F.rib([J(x+math.cos(a)*(r0+(r1-r0)*q),y+math.sin(a)*(r0+(r1-r0)*q),z)[0] for q in np.linspace(0,1,5)],J(0,1,z)[1]*.030,(60,70,215),1-u,False,ta=.3,tb=.5)
+HIT=.46; PX,PY,PZ_=-2.96,TH+1.36,4.58; ST=T(1,.18); DROP=T(1,.45)
+KD=KP((-.02,1.0,TH+1.62,4.5),(.22,-1.1,TH+1.60,4.60),(HIT,PX+.02,PY+.40,PZ_))
+K=(('san1',.55),('san2',1.45),('san3',2.35))
+@tk(0,0,5,1,'TT',DAY,[(0,0,R_(-1.5,1.62,1.35,-1.9,1.55,5.2,1360),3.8),(0,.18,R_(-1.6,1.62,1.5,-2.1,1.6,5.2,1360),3.7),(0,.75,R_(-2.25,1.66,2.45,-2.5,1.66,5.1,1390),2.6),(1,.70,R_(-2.3,1.66,2.6,-2.5,1.66,5.1,1395),2.5),(2,.80,R_(-1.5,1.64,1.5,-1.75,1.55,5.3,1360),3.8),(3,.45,R_(-1.45,1.62,1.8,-1.65,1.52,5.3,1365),3.5),(4,.95,R_(.1,1.72,.0,.05,1.6,5.6,1340),5.6),(5,1,R_(.25,1.7,.45,.2,1.58,5.6,1350),5.2)])
+def _(c): # 匕首带着悬赏单钉到万小山跟前；镜头拉开，三个杀手在招手
+    f=c.T; s=f-HIT; fly=s<0; p=KD(f); sw=0 if fly else .22*math.exp(-s*3.2)*math.sin(s*15)
+    # 悬赏单跟着刀飞，钉住以后荡两下
+    t,a,b=c.S['xuan']; tw=1 if not fly else max(.25,abs(math.cos(f*16))); x,y,z=(p[0]+.18,p[1],p[2]+.05) if fly else (PX,PY+.40,PZ_+.04)
+    c.w.bill(t,x,z,a*tw,b,c.cam,y=y-b+.07,fl=0,key=-.10,rot=(.5*math.sin(f*13) if fly else sw),piv=(0,b-.07),out=c.out,L=(1.06,0))
+    if f>=ST-.12: u=min(1,max(0,(f-ST+.12)/.12)); t,a,b=c.S['sha']; m=1+1.5*(1-u); bx=PX+.25; c.w.bill(t,bx,PZ_-.02,a*m,b*m,c.cam,y=PY-.28-b*m/2+b/2-.0,fl=0,key=-.16,rot=.16+sw,piv=(0,b*m/2),out=c.out,L=(1.06,0),op=u) if 0 else c.P('sha',bx,PZ_-.02,m,y=PY-.40-(m-1)*b/2,fl=0,key=-.16,op=u)
+    st=0 if fly else min(1,s/.06); dagger(c,p[0]+.16*st,p[1]+.13*st,p[2]-.02,r=.62*st+(0 if fly else .12*math.exp(-s*5)*math.sin(s*60)),s=1.15-.2*st)
+    # 万小山：正吃饼 → 刀擦着鼻尖过去，往后一仰 → 看见自己的脸 → 饼掉了
+    bk=c.on(0,.08,.10)*(1-c.on(0,.34,.35)); lo=f>T(0,.40); tn=f>T(2,.55); gulp=has(c,1,.5,1); nod=has(c,3,.35,.95)
+    TM(c,'wan',-1.78+.16*bk,5.3,flip=not tn,eyes='happy' if f<.2 else 'wide' if f<T(2,.1) else 'half' if tn else 'open',mouth='smile' if f<.2 else 'o' if f<T(1,.95) else say(c,(3,.5,.9),(4,.02,.95),(5,.02,.9),e='flat'),look=(0,0) if f<.6 else (4,-1) if not tn else (0,0),armR=-1.75 if f<DROP else -.35 if f<T(4) else -.5-1.35*c.on(4,.35,.3),eR=-1.35 if f<DROP else -.6 if f<T(4) else -.25,armL=-.2-1.0*bk,eL=-.5,lean=-.30*bk+.08*has(c,0,.5,1),hy=5*bk,hx=-4*bk,tilt=.05*gulp*math.sin(f*16)+.16*abs(math.sin(c.at(3,.35)*6))*nod,sweat=T(0,.2)<f<T(2,.5),snap=0)
+    if f<DROP: c.P('bing',-2.27+.16*bk,5.2,.95,y=TH+.76+.30*bk,fl=0,key=-.08)
+    if f>=DROP: v=f-DROP; h=.76-4.9*v*v; b2=0 if h>0 else max(0,.9*(v-.404)-4.9*(v-.404)**2) if v>.404 else 0; c.P('bing',-2.27-.10*min(v,.75),5.1,.95,y=TH+.04+max(h,b2,0),fl=0,key=-.05,rot=min(v,.75)*4)
+    # 你走过来问
+    x,z,_,w,d=way(c,(1,.95,1.6,5.45),(2,.50,-.62,5.4)); f>T(1,.9) and TM(c,'you',x,z,walk=w,flip=f<T(4,.45),eyes='open' if f<T(4,.5) else 'wide',mouth=say(c,(2,.45,.95),e='flat' if f<T(4,.5) else 'o'),armR=-.2-1.2*has(c,2,.5,1),eR=-.3,lean=.06,look=(0,0))
+    # 三个杀手一直站在那边，镜头拉开才看见；挨个招手
+    for i,(n,X) in enumerate(K):
+        t0=T(4,.55)+i*.50; up=c.on(4,.55,.28) if 0 else ease((f-t0)/.26); f>T(3,.9) and SANS(c,X,5.75+.12*(i%2),n,flip=True,eyes='half' if up<.4 else 'happy',mouth='flat' if up<.4 else 'grin',armR=-.2-2.15*up-.30*math.sin((f-t0)*13)*(up>.9),eR=-.5+.35*math.sin((f-t0)*13+.8)*(up>.9),**(dict(armL=2.0*up-.1,eL=.35,handL=qiao) if i==2 else {}),lean=.10*up,hy=4*math.sin(math.pi*min(1,up)),tilt=.05*math.sin((f-t0)*6.5)*(up>.9)); up>.5 and TB(c,61,X,5.75,a=(up-.5)*2)
+    def g(F,J):
+        fly and [F.rib([J(*(KD(f-j*.012)+np.array([.25,h_,0])))[0] for j in range(14,-1,-1)],J(0,1,4.7)[1]*.020,CREAM,.8,False,ta=.9,tb=.05) for h_ in (-.05,.05)]; 0<=s<.42 and (burst(F,J,PX+.05,PY+.40,PZ_-.05,s/.42,1,.55,5,GOLD),puff(F,J,PX+.1,4.95,s/.42,.5,6,.8,2)); v=f-.23
+        0<v<.30 and [F.rib([J(-2.35+.14*i+.02*q,TH+1.45+.16*math.cos(q),5.0)[0] for q in np.linspace(.2,2.9,9)],J(0,1,5)[1]*.018,CREAM,1-v/.3,False) for i in range(3)]
+        v=f-ST; 0<=v<.4 and ring_s(F,J,PX+.25,PY-.17,4.5,v/.4)
+    c.F(g); jolt(c,HIT,13); jolt(c,ST,9)
+@tk(6,0,9,1,'TT',DAY,[(6,0,R_(-.35,1.68,.9,-.45,1.62,5.4,1350),4.4),(7,.1,R_(-.45,1.66,1.35,-.55,1.60,5.4,1360),4.0),(9,1,R_(-.5,1.64,1.75,-.6,1.56,5.4,1370),3.6)])
+def _(c): # 第三个凑上来：亮定金，让万小山带话，自己不好意思开口
+    f=c.T; x,z,_,w,d=way(c,(6,-.10,1.9,5.35),(6,.16,.52,5.15)); bag=c.on(6,.20,.25)*(1-c.on(7,.0,.3)); shy=has(c,7,.05,1) or has(c,8,0,1); ask=f>T(9); pk=c.on(7,.05,.3)
+    for X,n,i in ((-.04,'san1',4),(1.62,'san2',1)): SANS(c,X,5.95+.1*i,n,flip=True,eyes='happy' if f>T(9,.3) else 'open',mouth='smile',armR=-.25,tilt=.04*math.sin(c.t*2+i))
+    TM(c,'wan',-1.78,5.3,eyes='half' if f<T(7) else 'open',look=(5,1) if f<T(7) else (0,0),mouth=say(c,(7,.02,.95),(9,.02,.95),e='flat'),armR=-.25-1.05*has(c,9,.1,.9)-.6*has(c,7,.1,.8),eR=-.5,armL=-.2,tilt=.04*math.sin(c.t*3))
+    TM(c,'you',-.62,5.42,flip=f<T(6,.0) or f>T(7,.15),eyes='open' if f<T(9,.45) else 'wide',look=(0,0),mouth=say(c,(8,.02,.95),e='flat' if f<T(9,.5) else 'o'),armR=-.25-.8*has(c,8,0,1),eR=-.6,tilt=.05*has(c,8,0,1))
+    TM(c,'san3',x,z,walk=w,flip=True,eyes='open' if f<T(7) else 'half' if shy else 'happy',look=(0,0) if not shy else (3,5),mouth='smile' if f<T(7) else 'flat' if shy else 'grin',armR=-.2-1.0*bag-1.9*shy*pk-(1.0+.25*math.sin(c.t*8))*ask,eR=-.8 if bag>.3 else -1.5 if shy else -.4,handR=dkk if bag>.3 else None,armL=-.25,handL=qiao,lean=.08*shy,tilt=.06*math.sin(c.t*6)*shy)
     a=bag; c.post(lambda V:strip(V,a,200,'定金',70,900) and row(V,'stone',6,960,200,118,a,lambda i:(ease(c.at(6,.35+.07*i)/.15),0)))
 @tk(10,0,15,1,'TP',TPD,[(10,0,R_(-.1,1.5,-.7,-.1,1.66,3.4,1350),4.2),(13,.0,R_(-.2,1.5,-.5,-.2,1.66,3.4,1350),4),(15,1,R_(-.25,1.5,-.4,-.25,1.65,3.4,1360),3.9)],fade=.4)
 def _(c):
