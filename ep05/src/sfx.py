@@ -223,7 +223,7 @@ put(rustle(.25),T(40,.15),.25); put(chopw(),T(40,.15)+.48,.42); put(knock(1.),T(
 put(pop(520,700,.09),T(43,.6),.2); put(chopw(),T(44,.15)+.46,.4); put(knock(1.),T(44,.15)+.64,.8); put(pop(320,150,.16),T(44,.7),.28)
 put(memory_in(.7),T(45)-.3,.2); put(shing(),T(45,.04)+1.0,.35); put(glowhum(T(49)-T(46),440),T(46),.07); put(ding(880,.9,.3),T(46,.05),.22); put(heartbeat(),T(47,.1),.4); put(heartbeat(),T(47,.1)+.8,.3)
 put(drain(1.2),T(49,.12),.65); put(ding(392,1.2,.2),T(49,.15)+.8,.22)
-hb=T(50,.30); put(whoosh(.35,900,6500,.3),hb-.24,.7); put(knock(.85),hb,1.); put(thud(.5,60),hb,.6); put(snapb(),hb+.03,.8); put(whoosh(.8,500,4000,.2),hb+.05,.45); put(plop(),hb+.5,.4); put(plop(),hb+.6,.35); put(mix(clack(),clink(1200)*.5),hb+.86,.6); put(clack(),hb+1.02,.3)
+hb=T(50,.30); put(whoosh(.35,900,6500,.3),hb-.24,.7); put(knock(.85),hb,1.); put(thud(.5,60),hb,.6); put(snapb(),hb+.03,.8); put(whoosh(.8,500,4000,.2),hb+.05,.45); put(plop(),hb+.5,.4); put(plop(),hb+.6,.35); put(mix(clack(),clink(1200)*.5),hb+1.15,.6); put(clack(),hb+1.32,.3)
 walkto(52,0,52,.35,.22,.25); put(mix(clink(1300)*.4,clack()*.6),T(52,.15),.3); put(rustle(.3),T(52,.42),.35)
 put(clack(),T(53,.34),.3); walkto(53,.55,53,.8,.24,.26); put(rustle(.35),T(53,.45),.25); put(rustle(.3),T(54,.1),.2); put(whoosh(1.2,200,1400,.7),T(54,.70),.2); put(hum(T(56)-T(55),520),T(55),.07); put(dirt(.6),T(55,.35),.22); put(chopw(),T(56,.1)+.05,.5); put(whoosh(.3,900,6000),T(56,.1)+.1,.3); put(sparkle(.6,7),T(56,.5),.22)
 put(ding(392,1.2,.2),T(57,.2),.16); put(rustle(.4),T(57,.2),.22); put(broom(.8),T(58,.1),.2); put(chime_ok(),T(59,.45),.16)
