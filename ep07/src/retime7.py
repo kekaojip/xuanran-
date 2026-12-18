@@ -1,8 +1,8 @@
 import json,subprocess,wave,numpy as np
 SR=48000; L=json.load(open('vo/align.json'))['lines']; old=json.load(open('vo/beats_old.json')); B=old['shots']
 x=np.frombuffer(subprocess.run('ffmpeg -v error -i vo/in.wav -af highpass=f=75 -ac 1 -ar 48000 -f f32le -'.split(),capture_output=True).stdout,np.float32).copy()
-add={4:.2,10:.25,16:.25,19:.25,26:.35,30:.35,33:.35,35:.15,36:.35,40:.6,44:.2,46:.15,52:.25,54:.15,55:.1,57:.35,59:.15,61:.2,65:.2,68:.15,70:.15,71:.1,74:.1,77:.2,79:.35,80:.1,82:.1,83:.1,85:.1,87:.35,88:.7,93:.15,98:.4,100:.55,104:.55,107:.15,109:.15,110:.2}; hold={}
-G=lambda k:L[k+1][0]-L[k][1]; nl=len(L); LEAD=.10; t=.35; S=[];place=[];ends=[];k=0
+add={4: 0.2, 10: 0.25, 16: 0.25, 19: 0.25, 26: 0.35, 30: 0.35, 33: 0.35, 35: 0.15, 36: 0.35, 40: 0.6, 44: 0.2, 46: 0.15, 52: 0.25, 54: 0.15, 55: 0.1, 57: 0.35, 59: 0.15, 61: 0.2, 65: 0.2, 68: 0.15, 70: 0.15, 71: 0.1, 74: 0.1, 77: 0.2, 79: 0.35, 80: 0.1, 82: 0.1, 83: 0.1, 100: 0.15, 105: 0.4, 107: 0.55, 111: 0.55, 114: 0.15, 116: 0.15, 117: 0.2, 85: 0.1, 86: 0.1, 87: 0.05, 88: 0.35, 89: 0.15, 90: 1.1, 91: 0.15, 92: 0.2, 93: 0.3, 94: 0.1, 95: 0.1, 96: 0.35, 98: 0.1, 99: 0.1}; hold={}
+_g=json.load(open('vo/align.json'))['gap']; G=lambda k:_g[k]; nl=len(L); LEAD=.10; t=.35; S=[];place=[];ends=[];k=0
 for i,b in enumerate(B):
     if b['line']:
         assert b['line']==L[k][2],(i,b['line'],L[k]); t+=add.get(i,0); S.append(t-LEAD if i else 0.); place.append(t); t+=L[k][1]-L[k][0]; ends.append(t); t+=min(G(k),.17+.36*G(k)) if k<nl-1 else 0; k+=1
