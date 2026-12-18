@@ -195,9 +195,25 @@ def walkto(b0,f0,b1,f1,ev=.3,g=.3,k=step,g1=None): st(T(b0,f0),T(b1,f1),ev,g,k,g
 def boom(): y=thud(.7,48)*1.1; n=int(.35*SR); q=t(.35); y[:n]+=bp(rng.standard_normal(n),180,2600)*np.exp(-q*16)*1.1; return verb(y,.3)
 def paper(d=.3): return rustle(d)
 def coins(b,f,n,dt=.09,g=.3): [put(clink(1500+90*i),T(b,f)+i*dt,g) for i in range(n)]
+# 能用真录的换成真录的，音量跟原来合成的对齐
+import realsfx
+def _r(n,old,k=1.,rate=1.):
+    p=float(np.abs(old).max())*k
+    def f(*a,**q): y=realsfx.snd(n); y=np.interp(np.arange(0,len(y)-1,rate),np.arange(len(y)),y); return y*p
+    return f
+_th=thud; _d=_r('软东西落地',_th(.3,80)); _sh=shing; _kn=_r('拔刀',_sh(),.7)
+step=_r('脚步_泥地',step(),1.1); _ss=stonestep; stonestep=_r('脚步_石板',_ss(),1.2); rustle=_r('衣服摩擦',rustle(),1.2); paper=_r('纸',paper(),1.2); plank=_r('木板震',plank()); knock=_r('木头_中',knock()); slap=_r('拳打中_轻',slap())
+def thud(d=.35,f=62): return _th(d,f) if f<70 else _d()
+def shing(): return mix(_sh()*.75,_kn())
+def swish(d=.35): return mix(whoosh(d,1500,7000,.3)*.9,rustle()*.4)
+def st(a,b,ev=.36,g=.4,kind=None,g1=None): steps(sfx,a,b,ev,g,kind=kind or stonestep,g1=g1)
+def walkto(b0,f0,b1,f1,ev=.3,g=.3,k=None,g1=None): st(T(b0,f0),T(b1,f1),ev,g,k or step,g1)
+R_=lambda n,at,g=1.,rate=1.: put((lambda y:np.interp(np.arange(0,len(y)-1,rate),np.arange(len(y)),y))(realsfx.snd(n)),at,g)
 # 一
-put(clink(1700),T(0,.18),.22); put(sparkle(1.2,12),T(0,.42),.32); put(fuhum(1.8,440),T(0,.45),.12)
-walkto(1,0,1,1,.31,.3,stonestep); [put(pop(420+60*i,620+60*i,.08),T(1,.04+.05*i),.16) for i in range(6)]
+put(plop(),.44,.7); put(pop(300,1100,.2),.46,.5); put(fuhum(1.6,440),.46,.14); put(sparkle(1.2,12),.5,.35); R_('挥动',.45,.7,.6); R_('布料',.50,.7); R_('布料',.58,.4); R_('木头吱呀',.60,.35,1.2); R_('衣服摩擦',1.78,.4); R_('衣服摩擦',2.30,.4); R_('衣服摩擦',2.95,.5); R_('瓷碗',3.05,.22)
+A_=T(1,.27); R_('开门',A_-.12,1.,1.25); R_('木板震',A_,.8); put(murmur(T(1,1)-A_,300,1800),A_+.1,.5)
+[R_('脚步_石板' if k%2 else '脚步_泥地',A_+.05+k*.052,.22+.16*((k*7)%5)/5,.9+.04*(k%6)) for k in range(26)]; [R_('布料',A_+.15+k*.14,.3) for k in range(5)]
+[(R_('挥动',T(1,.47)+k*.052,.18,.8),R_('软东西落地',T(1,.47)+k*.052+.32,.45,.9+.05*(k%5))) for k in range(21)]; R_('软东西落地',T(1,.84)+.33,1.); put(pop(500,300,.14),T(1,.84)+.35,.35)
 walkto(2,.1,3,.75,.31,.32); put(ding(392,1.2,.2),T(3,.1),.18); put(paper(.4),T(4,.15),.4); put(pop(520,760,.1),T(4,.6),.18); put(swish(.3),T(5,.45),.35); put(clack(),T(5,.6),.25)
 d=(T(6,.80)-T(6))/3
 for i in range(3): b=T(6)+i*d; put(whoosh(.22,700,7500,.6),b+.22*d,.5); put(swish(.2),b+.36*d,.45); put(knock(.95+.06*i),b+.48*d,.85); put(whoosh(.3,900,6000,.2),b+.52*d,.35)

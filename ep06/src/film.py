@@ -174,16 +174,52 @@ door_(DAY,'men1'); door_(EVE,'men2')
 @mem('zuo','TP',TPM,(R_(-.6,1.4,-.4,-.75,1.05,3.4),R_(-.7,1.4,-.2,-.75,1.05,3.4)),6.,3.6)
 def _(c): c.M('you',-.9,3.5,y=.45,sit=True,eyes='closed',armR=-.8,eR=-1.2,armL=-.8,eL=-1.2); c.F(lambda F,J:gather(F,J,-.9,3.45,c.t,.8,.85))
 # ================= 一 =================
-@tk(0,0,0,1,'HL',HLN,[(0,0,R_(-.3,1.3,-.6,.10,1.0,3,1330),3.4),(0,1,R_(.0,1.18,-.1,.18,.92,3,1400),2.9)])
-def _(c): # 小绿瓶只给观众看
-    k=c.on(0,.18,.4); c.P('lamp',.64,HTZ-.5,y=.40,fl=0,key=-.1,L=(1.5,0)); HAN(c,eyes='half',look=(4,-1),armR=-.6-1.45*k,eR=-.6,handR=lvp,armL=-.6,eL=-1.1,tilt=.06*k)
-    def f(F,J): # 瓶口聚起一滴绿液
-        a=c.on(0,.3,.5); x,y=.58,.98; gl_(F,J,x,y,HTZ-.1,.30,.55*a,(120,220,90)); o,kk=J(x,y+.15,HTZ-.2); [F.rib([o+kk*(.50*(1-v)+.09*j/8)*np.array([math.cos(b),math.sin(b)]) for j in range(9)],kk*.016,(110,190,90),a*v,False,ta=.3,tb=.6) for i in range(8) for v in [((c.t*1.1+i*.37)%1)] for b in [i*2.4]]
-    c.F(f)
-@tk(1,0,1,1,'YM',DAWN,[(1,0,R_(-1.5,1.9,-.6,-.4,1.7,8,1300),7.5),(1,1,R_(.0,1.75,1.0,.3,1.45,8,1320),6.4)],fade=.45)
-def _(c): # 一万多名弟子：一路走一路有人打招呼
-    x,z,_,w,d=way(c,(1,-.1,-3.6,6.4),(1,1.1,1.2,6.4)); c.M('you',x,z,walk=w,eyes='happy',mouth='smile',armR=-1.6+.35*math.sin(c.t*9) if c.u>.4 else .1)
-    for i,(n,X,Z) in enumerate((('dizi',-3.1,8.0),('shou',-1.9,8.5),('mai3',-.7,8.1),('fei',.5,8.6),('dizi',1.7,8.1),('mai5',2.9,8.4),('shu',4.1,7.9),('dizi',-4.3,8.7),('dizi',5.2,8.8),('mai3',-5.2,7.8),('shou',6.0,7.9))): e=c.on(1,.04+.05*(i%6),.2); hi=-2.3+.35*math.sin(c.t*9+i) if i%2==0 else -.3; c.M(n,X,Z,flip=X>x,eyes='happy' if i%3 else 'open',mouth='grin' if i%2==0 else 'smile',armR=hi); c.B(51,X,Z,a=e)
+def lvq(P,O,ink,G,E): G('translate(1 46) rotate(-92) translate(-1 -44)'); lvp(P,O,ink,G,E); E() # 瓶口朝下倒
+def pen(g): g.shp(cr([[14,26,1],[126,26,1],[112,86,1],[98,94],[42,94],[28,86,1]],4,True),'#a5643f',3,BR); g.shp(El(70,26,58,13,40),'#5a3b28',2.6,BR); g.ln(cr([[24,44],[70,52],[116,44]],6),2.4,'#7d4528',.8,.1,.1)
+def cao(g): # 一株催熟的灵药，根在正下方
+    g.ln(cr([[110,396],[104,300],[118,200],[100,110],[84,40]],10),9,'#3f8a52',1,.05,.3); g.ln(cr([[108,390],[102,300],[115,200],[98,112]],10),3,'#8fd08a',.9,.1,.3)
+    for x,y,d,s in ((106,330,-1,.9),(107,300,1,1.),(112,240,-1,1.05),(117,205,1,1.05),(110,150,-1,.9),(104,120,1,.85)): g.shp(cr([[x,y,1],[x+d*34*s,y-34*s],[x+d*88*s,y-30*s,1],[x+d*50*s,y+6*s]],6,True),g.lg([(0,'#8fd67c'),(1,'#3f9a5c')],x,y-30,x+d*70*s,y),2.6,'#24553a'); g.ln(cr([[x,y],[x+d*40*s,y-16*s],[x+d*78*s,y-28*s]],5),1.6,'#2f7a4a',.8,.1,.4)
+    [g.shp(El(84+26*math.cos(a),34+22*math.sin(a),15,12,20),'#f6e7a0',2,'#8a6a2a') for a in np.arange(0,6.2,1.047)]; g.shp(El(84,34,11,10,20),'#f2b04a',2,'#8a6a2a')
+def prepx(S):
+    if 'cao' not in S: S['cao']=(bake('caoo6',220,400,cao,2.4),.60,1.09); S['pen']=(bake('peno6',140,100,pen,2.4),.30,.214)
+DRP=.30; GRW=.46
+@tk(0,0,0,1,'HL',HLN,[(0,0,R_(.05,1.32,-.35,.22,.96,3,1380),3.0),(0,.22,R_(.05,1.30,-.5,.16,1.08,3,1370),3.2),(0,1,R_(.02,1.28,-.35,.12,1.06,3,1380),3.0)])
+def _(c): # 第一秒：一滴绿液，小苗嗖地蹿到韩立鼻子前
+    prepx(c.S); f=c.T; k=lambda a,d:ease((f-a)/d); s=f-GRW; u=min(1,max(0,s/.16)); g_=.10+.90*(u+.16*math.exp(-max(0,s-.16)*7)*math.sin(max(0,s-.16)*26) if s>.16 else u) if s>0 else .10
+    hit=s>.10; bk=k(GRW+.10,.10)*(1-k(1.55,.4)); hide=k(2.95,.22); lk=-1 if 1.75<f<2.3 else 1 if 2.3<=f<2.85 else 0
+    c.P('lamp',-.78,HTZ-.5,y=.40,fl=0,key=-.1,L=(1.5,0))
+    HAN(c,eyes='half' if not hit else 'wide' if f<2.95 else 'half',look=(4,4) if not hit else (2,0) if not lk else (6*lk,0),mouth='flat' if not hit else 'o' if f<1.7 else 'flat',armR=-2.25+1.15*k(.62,.35)-.2*hide,eR=-.55,handR=lvq if f<.74 else lvp,armL=-.6-.5*bk,eL=-1.1,lean=-.22*bk+.05*hide,tilt=-.10*bk+.10*lk+.05*hide,sweat=.7<f<3.2,hx=-5*bk)
+    c.P('pen',.57,HTZ-.52,y=.40,fl=0,key=-.06,L=(1.15,0)); c.P('cao',.57,HTZ-.50,g_,y=.58,fl=0,key=-.08,rot=.05*math.sin(f*2.2)+(.16*math.exp(-s*4)*math.sin(s*17) if s>.16 else 0),L=(1.2,0))
+    def fx(F,J):
+        z=HTZ-.56; X=.58
+        if f<GRW: y=.97-.36*max(0,min(1,(f-.02)/(GRW-.02)))**1.7; p,q=J(X,y,z); F.glow(*p,q*.20,(120,230,110),.9); F.poly([p+q*np.array(v) for v in ((0,-.052),(.020,-.008),(.017,.016),(0,.026),(-.017,.016),(-.020,-.008))],(105,205,95),1,False); F.dot(p[0]-q*.005,p[1]+q*.003,q*.007,(225,250,225),.9,False)
+        0<=s<.45 and (burst(F,J,X,.64,z,s/.45,1,.42,4),[F.rib([J(X+d_*(.05+.02*i)+.02*math.sin(v*9),.62+.95*v*min(1,s/.16),z)[0] for v in np.linspace(max(0,s*2-.3),1,9)],J(0,1,z)[1]*.018,(150,235,150),1-s/.45,False) for i in range(3) for d_ in (-1,1)])
+        s>.1 and gl_(F,J,.50,1.45,z,.32,.45*max(.35,1-s*.4),(130,225,150)); s>0 and [F.dot(*J(X+.34*math.sin(i*2.1)+.04*math.sin(f*3+i),.70+.9*((f*.35+i*.23)%1),z)[0],J(0,1,z)[1]*.010,(150,240,170),.8*(1-((f*.35+i*.23)%1)),False) for i in range(9)]
+    c.F(fx); 0<=s<.3 and c.post(lambda V:_shk(V,7*math.exp(-s*9),f))
+def _shk(V,a,t): n=int(t*25); V.out[:]=cv2.warpAffine(V.out,np.float32([[1,0,a*math.sin(n*2.4)],[0,1,a*.8*math.sin(n*3.1+1)]]),(1920,1080),borderMode=cv2.BORDER_REFLECT)
+MX,MZ=.35,6.2
+CROWD=(('dizi',-.95,6.75,-4.6,8.0,'bao'),('shou',1.62,6.7,GX,10.6,'zd'),('mai3',-.35,7.15,GX-.6,10.8,0),('fei',1.02,7.2,GX+.4,11.2,'bao'),('mai5',-1.75,6.35,-5.6,7.2,'zd'),('shu',2.45,6.35,5.6,7.4,'bao'),('dizi',2.0,7.5,GX+.2,11.8,0),('shou',-1.5,7.6,-5.2,9.0,'bao'),('mai3',3.3,7.1,6.6,8.2,0),('dizi',-2.7,7.2,-6.6,8.2,0),('mai5',.40,7.9,GX-.2,12.2,0))
+rb=np.random.RandomState(7); BINGS=[]
+for row_,(n_,y_,w_) in enumerate(((8,.02,1.75),(7,.25,1.40),(6,.47,1.05))):
+    for q_ in range(n_): BINGS.append((MX+(q_-(n_-1)/2)*(w_/max(1,n_-1))+rb.uniform(-.03,.03),y_+rb.uniform(-.02,.03),MZ-.42-.02*row_+rb.uniform(-.02,.02),rb.uniform(-.5,.5)))
+BINGS.append((MX+.01,1.46,MZ-.10,.12))
+@tk(1,0,1,1,'YM',DAWN,[(1,0,R_(.0,1.5,2.5,.30,.98,6.2,1390),3.7),(1,.26,R_(.02,1.5,2.4,.32,1.0,6.2,1390),3.8),(1,.55,R_(.05,1.75,.2,.38,1.35,6.6,1340),6.0),(1,1,R_(.12,1.65,1.3,.36,1.15,6.4,1360),5.0)])
+def _(c): # 你学他伸手等着，等来一院子人
+    f=c.T; A=T(1,.27); st=lambda i:A+.05*i; m=c.S
+    c.M('you',MX,MZ,sit=True,eyes='closed' if f<T(1,.15) else 'open' if f<A-.06 else 'wide' if f<T(1,.93) else 'half',look=(5,2) if f<A-.06 else (0,-5) if f>T(1,.80) else (0,0),mouth='flat' if f<A else 'o' if f<T(1,.72) else 'smile',armR=-1.35,eR=-.2,handR=None,armL=-.5,eL=-1.1,tilt=.07*(f>T(1,.15))*(f<A))
+    for i,(n,X,Z,x0,z0,h) in enumerate(CROWD):
+        u=min(1,max(0,(f-st(i))/.75)); e=1-(1-u)**2; x,z=x0+(X-x0)*e,z0+(Z-z0)*e; go=0<u<1; fl=X>MX
+        if u<=0: continue
+        arm=-1.45 if h else -2.0-.35*math.sin(f*11+i*1.7); c.M(n,x,z,walk=go,run=1,flip=fl,eyes='happy' if i%2 else 'open',mouth='grin' if i%3 else 'talk',armR=-.6 if go else arm,eR=-.25,handR=dai if h=='bao' else zd(-150,-1.45) if h=='zd' else None,lean=.14,y=.05*abs(math.sin(f*8+i))*(u>=1)); u>=1 and i in (0,1,4,5,8) and c.B(51,x,z,a=min(1,(f-st(i)-.75)/.2))
+    for k,(x,y,z,r) in enumerate(BINGS): # 饼一个个飞过来，把人埋住
+        t0=T(1,.47)+k*.052 if k<21 else T(1,.84); u=(f-t0)/.34; s_=-1 if k%2 else 1
+        if u<=0: continue
+        u=min(1,u); X=x+s_*1.5*(1-u); Y=y+(1-u)*.9+.75*math.sin(math.pi*u)*(u<1); c.P('bing',X,z,.92,y=Y,fl=0,key=-.10-.004*k,rot=r+s_*5*(1-u))
+    def g(F,J):
+        for i,(n,X,Z,x0,z0,h) in enumerate(CROWD):
+            u=(f-st(i))/.75; .2<u<1.3 and puff(F,J,x0+(X-x0)*min(1,u),min(x0,z0) if 0 else Z-.05,(u-.2)/1.1,-.5 if X>MX else .5,5,.8,20+i)
+        v=f-A; 0<=v<.35 and lines(F,1-v/.35,int(f*25),J(GX,1.4,10.4)[0]) if 0 else None
+    c.F(g); v=f-A; 0<=v<.5 and c.post(lambda V:_shk(V,9*math.exp(-v*7),f))
 def XL(c,a,D,x=XX,z=PZ+.15,**o): # 巡山师兄左手刀
     h=o.pop('handL',zd(D,a) if D is not None else None); c.M('xun',x,z,flip=True,armL=a,handL=h,**dict(dict(armR=-.15,eL=-.25,mouth='flat'),**o))
 @tk(2,0,5,1,'HX',DAWN,[(2,0,R_(-1.6,1.9,.2,-.8,1.8,8,1330),7.5),(3,.4,R_(-.6,1.6,2.4,.2,1.35,PZ,1380),5.2),(5,.2,R_(-.1,1.5,3.1,.35,1.2,PZ,1400),4.4),(5,1,R_(.0,1.48,3.3,.4,1.15,PZ,1400),4.2)],fade=.45)
