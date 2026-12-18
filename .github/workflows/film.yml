@@ -17,7 +17,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: 取现成的贴图（tex 分支），缺的会当场补画
         run: |
-          git fetch -q --depth 1 origin tex && git show FETCH_HEAD:tex.tar | tar x -C ep07/src
+          set -eo pipefail
+          git fetch -q --depth 1 origin tex
+          for f in tex mem; do git show FETCH_HEAD:$f.tar | tar x -C ep07/src; done
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends librsvg2-bin ffmpeg fonts-noto-cjk fonts-noto-cjk-extra gcc
