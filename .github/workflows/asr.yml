@@ -17,10 +17,11 @@ jobs:
         run: |
           EP=$(grep -l . ep*/asr.txt | tail -1 | cut -d/ -f1); echo $EP
           cd $EP && python3 - <<'PY'
-          import json
+          import json,subprocess,numpy as np
+          A=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','asr_in.flac','-ac','1','-ar','16000','-f','f32le','-'],capture_output=True).stdout,np.float32)
           from faster_whisper import WhisperModel
           m=WhisperModel('medium',device='cpu',compute_type='int8',cpu_threads=4)
-          seg,info=m.transcribe('asr_in.flac',language='zh',word_timestamps=True,vad_filter=False,beam_size=5,initial_prompt='以下是普通话的句子，修仙小说旁白。')
+          seg,info=m.transcribe(A,language='zh',word_timestamps=True,vad_filter=False,beam_size=5,initial_prompt='以下是普通话的句子，修仙小说旁白。')
           out=[]
           for s in seg:
               out.append({'s':s.start,'e':s.end,'t':s.text,'w':[[w.word,w.start,w.end] for w in s.words]}); print(round(s.start,2),s.text,flush=True)
