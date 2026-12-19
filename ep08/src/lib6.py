@@ -156,7 +156,8 @@ TPN=dict(NT_TP,amb=(.78,.72,.72),lamps=[(LX,.95,LZ,.24,.48,.78,6.2),(-.2,1.5,2.6
 def hudof(t):
     if t<T(2): return ''
     D=next(d for b,d in ((86,60),(83,59),(65,58),(60,57),(59,55),(58,53),(8,52),(2,51)) if t>=T(b)); return f'第{D}天 · 好感{D}%|炼气一层|灵石 {2 if t>=T(51,.35) else 1} 块'
-POPS=[T(51,.35)]
+try: POPS=[T(51,.35)]
+except IndexError: POPS=[]
 def hudput(V,h,t):
     im,x,y=V.text('hud',h); p=next((t-b for b in POPS if 0<=t-b<.55),None)
     if p is not None: k=1-ease(p/.55); im=im.copy(); im[...,:3]=np.minimum(im[...,3:],im[...,:3].astype(np.float32)*(1+.9*k)).astype(np.uint8)

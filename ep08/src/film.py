@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
-"""第8集《万人皆师》镜头表。python3 film.py n | grid 文件 起 止 隔 | at 文件 秒… | one 文件 秒 | seg 起帧 止帧 文件"""
+"""第8集《万人皆师》镜头表。python3 film8.py n | grid 文件 起 止 隔 | at 文件 秒… | one 文件 秒 | seg 起帧 止帧 文件"""
 from sets8 import *
 import lib6, kit
 lib6.SETS6 = SETS8
+OPEN = os.path.exists('open.txt') if 'os' in dir() else __import__('os').path.exists('open.txt')  # 只渲新开头
+_tk = tk
+def tk(b0, *a, **k): return (lambda fn: fn) if OPEN and b0 >= 22 else _tk(b0, *a, **k)
 _p6 = lib6.prep
 def prep8(S):
     _p6(S); tian7(S)
@@ -79,38 +82,73 @@ def card(V, a, who, name, sub, x): # 介绍人物的小卡
     if a <= .01: return
     sheet(V, a, 420, 470, x, 150); im = figim(who, 300, eyes='half', mouth='flat'); ov(V, im[:240], x+210-im.shape[1]/2, 190, a); txt(V, name, x+210, 480, 50, a, '#7a2c20'); txt(V, sub, x+210, 548, 34, a)
 def hudof(t):
-    D = next(d for b, d in ((274, 92), (267, 85), (263, 80), (258, 75), (255, 73), (150, 68), (124, 67), (114, 66), (113, 64), (56, 63), (9, 62), (8, 0), (0, 68)) if t >= T(b))
+    if OPEN: return '第62天 · 好感62%|炼气一层'
+    D = next(d for b, d in ((274, 92), (267, 85), (263, 80), (258, 75), (255, 73), (150, 68), (124, 67), (114, 66), (113, 64), (56, 63), (0, 62)) if t >= T(b))
     if D == 0: return ''
     lv = '炼气二层' if t >= T(125) else '炼气一层'
     return f'第{D}天 · 好感{D}%|{lv}'
-POPS = [T(125)]; lib6.hudof = hudof; lib6.POPS = POPS
+POPS = [] if OPEN else [T(125)]; lib6.hudof = hudof; lib6.POPS = POPS
 NIGHTY = dict(NIGHT, amb=(.80, .70, .66), lamps=[(-1.0, 2.2, 6.8, .22, .48, .80, 6.), (1.6, 2.0, 4.2, .18, .40, .66, 5.)])
 TPD = dict(TPM); TPNN = dict(TPN)
 CTR = (-2.6, 5.6) # 传功阁柜台
-# ================= 冷开场 · 第68天 沈家早饭 =================
-@tk(0, 0, 7, 1, 'SJ', SJL, [(0, 0, R_(0, 1.75, -1.2, 0, 1.3, 5., 1250), 6.), (3, 0, R_(-.4, 1.6, .6, 0, 1.3, 4.8, 1350), 4.6), (6, .3, R_(.2, 1.7, 1.2, 0, 1.6, 4.8, 1450), 3.8), (7, 0, R_(-1.6, 1.6, 1.0, -2.6, 1.5, 3.5, 1350), 3.0), (7, 1, R_(-1.8, 1.6, 1.3, -2.7, 1.55, 3.4, 1400), 2.6)])
+# ================= 新开头 · 第62天 =================
+def memtint(V, a=1.): # 回忆：褪色发暖
+    if a <= .01: return
+    g = cv2.cvtColor(cv2.cvtColor(V.out, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR); w = cv2.addWeighted(g, .7, np.full_like(g, (150, 196, 226)), .3, 0)
+    V.out[:] = cv2.addWeighted(V.out, 1-.75*a, w, .75*a, 0)
+def ledger(V, a, u): # 账本：昨天61，今天91
+    if a <= .01: return
+    sheet(V, a, 760, 520, 580, 170); txt(V, '账  本', 960, 240, 46, a, '#7a2c20')
+    cv2.line(V.out, (960, 280), (960, 640), (120, 120, 130), 2, cv2.LINE_AA)
+    txt(V, '昨天 · 第六十一天', 770, 330, 34, a); txt(V, '沈师姐', 770, 420, 40, a); txt(V, '61', 770, 540, 110, a*min(1, u*3), '#2a2420')
+    e = min(1, max(0, u*3-1.6)); txt(V, '今天 · 第六十二天', 1150, 330, 34, a*e); txt(V, '沈师姐', 1150, 420, 40, a*e); txt(V, '91', 1150, 540, 110, a*e, '#c4502e')
+HAN0, WAN0, SHEN0, YOU0 = (-2.6, 7.6), (-.6, 7.8), (2.0, 7.2), (.6, 5.6)
+@tk(0, 0, 5, 1, 'HX', DAY, [(0, 0, R_(3.4, 1.95, 3.6, 3.5, 2.05, 6.8, 1600), 3.2), (0, .6, R_(2.8, 1.9, 3.4, 3.0, 2.0, 6.9, 1450), 3.5), (1, .3, R_(.4, 1.8, 1.6, .9, 1.6, 6.4, 1150), 5.2), (2, 1, R_(.2, 1.8, 1.2, .5, 1.6, 6.4, 1120), 5.6),
+    (3, 0, R_(.2, 1.8, 1.2, .5, 1.6, 6.4, 1120), 5.6), (3, .02, R_(-2.4, 1.85, 4.4, -2.6, 2.0, 7.6, 1380), 3.2), (3, 1, R_(-2.4, 1.85, 4.5, -2.6, 2.0, 7.6, 1400), 3.1),
+    (4, 0, R_(-2.4, 1.85, 4.5, -2.6, 2.0, 7.6, 1400), 3.1), (4, .02, R_(-.9, 1.85, 4.6, -.6, 2.0, 7.8, 1380), 3.2), (4, 1, R_(-.9, 1.85, 4.7, -.6, 2.0, 7.8, 1400), 3.1),
+    (5, 0, R_(-.9, 1.85, 4.7, -.6, 2.0, 7.8, 1400), 3.1), (5, .02, R_(2.6, 1.9, 3.6, 2.0, 2.1, 7.2, 1250), 3.6), (5, 1, R_(2.6, 1.95, 3.8, 2.0, 2.15, 7.2, 1350), 3.4)], fade=.0)
 def _(c):
-    f = c.T; arg = f > T(3)
-    sit(c, 'shenc', -1.75, 4.6, eyes='half' if not arg else 'angry', mouth=say(c, (0, .2, .9), (3, .3, 1), (4, .0, .5), e='flat'), armR=-.9-.3*math.sin(c.t*5)*arg, eR=-.8)
-    sit(c, 'luz', 1.75, 4.6, flip=True, eyes='angry', mouth=say(c, (1, 0, .9), (4, .5, 1), e='frown'), armR=-1.0-.5*has(c, 4, .5, 1), eR=-.6)
-    sit(c, 'lu2', .7, 5.55, flip=True, eyes='half', mouth='frown', handR=guai, armR=-.3)
-    M(c, 'shen', -2.9, 3.3, eyes='half', look=(3, 0), armR=-.3, armL=.1, tilt=.04*math.sin(c.t*2))
-    M(c, 'you', 2.5, 2.6, flip=True, eyes='open' if f < T(5) else 'half', look=(-3, -2) if f > T(5) else (0, 0), armR=-.2)
-    a1 = c.on(5, .5, .4); c.B(1, -1.75, 4.6, y=1.8, a=a1); c.B(1, 1.75, 4.6, y=1.8, a=a1)
-    c.B(100, -2.9, 3.3, a=c.on(7, .3, .4))
-# ================= 六天前 =================
-@tk(8, 0, 14, 1, 'TP', TPD, [(8, 0, R_(-.1, 1.5, -.9, -.1, 1.5, 3.4, 1300), 4.2), (11, 0, R_(-.1, 1.5, -.6, -.1, 1.55, 3.4, 1350), 3.9), (14, 1, R_(-.2, 1.5, -.3, -.2, 1.55, 3.4, 1380), 3.6)], fade=.5)
+    f = c.T; up = f > T(0, .55)
+    M(c, 'you', *YOU0, eyes='open' if not up else ('wide' if f < T(1, .4) else 'open'), look=(3, -3) if up else (0, 2), mouth='flat' if f < T(0, .6) else 'o' if f < T(1, .2) else 'flat', armR=-.3, tilt=-.04*up)
+    M(c, 'han', *HAN0, eyes='half', look=(3, 0), mouth='flat', armR=-.9, eR=-1.2, handR=lib6.pg_(-1.0))
+    M(c, 'wan', *WAN0, flip=True, eyes='happy', mouth='smile', armR=-.5, look=(-2, 0))
+    xs, zs, _, ws, _ = way(c, (0, 0, 3.6, 6.6), (1, .6, SHEN0[0], SHEN0[1]))
+    M(c, 'shen', xs, zs, walk=ws, flip=True, eyes='open', mouth='flat', armR=-.3, look=(-2, 0))
+    n = 61+30*min(1, max(0, (f-T(0, .1))/(T(5, .1)-T(0, .1))))**1.4 # 条一直在涨，到“九十一”才停
+    c.B(round(n), xs, zs); c.B(63, *HAN0, a=c.on(3, 0, .2)); c.B(66, *WAN0, a=c.on(4, 0, .2))
+    f < T(5, .2) and c.F(lambda F, J: gl_(F, J, xs, 2.15, zs, .7, .35+.15*math.sin(c.t*6), GOLD))
+@tk(6, 0, 10, 1, 'TP', TPD, [(6, 0, R_(-.1, 1.5, -.6, -.1, 1.3, 3.4, 1350), 3.8), (8, 0, R_(-.3, 1.45, .3, -.4, 1.1, 3.4, 1400), 3.0), (10, 1, R_(-.4, 1.45, .5, -.6, 1.25, 3.4, 1450), 2.8)], fade=.35)
 def _(c):
-    f = c.T; M(c, 'you', -1.05, 3.5, y=.45, sit=True, eyes='closed' if f < T(9, .3) else 'open', look=(3, -3) if f > T(12) else (0, 0)); M(c, 'wan', .68, 3.5, y=.45, sit=True, flip=True, eyes='happy', mouth='smile', armR=-.4)
-    a = c.on(12, 0, .4)*(1-c.on(14, .8, .3)); c.post(lambda V: trio(V, a, c.on(12, .1, 1.8)))
-    j = c.on(13, .2, .5)*(1-c.on(14, .9, .2)); j > 0 and c.post(lambda V: (pane(V, j), txt(V, '61', 780, 470, 150, j*(1-c.on(14, .2, .4)), '#8a7a5c'), txt(V, '91', 1140, 470, 150*(1+.15*c.on(14, .2, .3)), j*c.on(14, .1, .3), '#c4502e'), txt(V, '一晚上', 960, 620, 48, j*c.on(14, 0, .3), '#7a2c20')))
-@tk(15, 0, 21, 1, 'TP', TPD, [(15, 0, R_(-.2, 1.45, .2, -.2, 1.3, 3.4, 1380), 3.2), (18, 0, R_(.2, 1.45, .6, .4, 1.25, 3.4, 1420), 2.8), (21, 1, R_(.4, 1.4, .9, .6, 1.2, 3.4, 1450), 2.5)])
+    f = c.T; c.P('ce', -.5, 3.3, 1.25, y=.46, fl=0, key=-.1)
+    M(c, 'you', -1.05, 3.5, y=.45, sit=True, eyes='open' if f < T(9) else 'half' if f < T(10) else 'wide', look=(2, 4) if f < T(10) else (3, -2), mouth='flat', armR=-.9-.3*has(c, 6, .2, .7), eR=-.8, armL=-.6)
+    M(c, 'wan', .9, 3.5, y=.45, rot=1.4, dy=10, eyes='closed') if f < T(9) else M(c, 'wan', .68, 3.5, y=.45, sit=True, flip=True, eyes='half', mouth='flat', armR=-.4)
+    a = c.on(6, .5, .3)*(1-c.on(10, .3, .3)); c.post(lambda V: ledger(V, a, c.on(7, 0, 2.2)))
+@tk(11, 0, 12, 1, 'TP', TPD, [(11, 0, R_(-.1, 1.5, .2, -.1, 1.3, 3.4, 1350), 3.2), (12, 1, R_(.3, 1.45, .8, .5, 1.25, 3.4, 1420), 2.6)])
 def _(c):
-    f = c.T; ch = has(c, 17, 0, 1) or has(c, 18, 0, 1); br = has(c, 19, 0, 1); dig = c.on(20, 0, .6); st = f > T(20, .6)
-    M(c, 'you', -1.05, 3.5, y=.45, sit=True, eyes='open' if not br else 'wide', look=(3, 0), mouth='flat' if not br else 'o')
-    M(c, 'wan', .68, 3.5, y=.45, sit=True, flip=True, eyes='open' if not br else 'half', mouth=say(c, (15, .0, 1), (16, 0, 1), (17, 0, 1), (18, 0, 1), (19, 0, 1), (21, 0, .9)), armR=(-1.2-.25*math.sin(c.t*9)) if ch else (-1.6 if br else -.3-1.0*dig), eR=-.4, handR=lib6.shuz if ch else None, lean=.25*dig*(1-st), hy=10*dig*(1-st))
-    st and [c.P('bowl', 1.25, 3.25, 1., y=.47+k*.07, fl=0, key=-.1) for k in range(5)]
-    br and c.F(lambda F, J: [F.rib([J(.95+.1*math.cos(a_)*q, .95+.1*math.sin(a_)*q, 3.4)[0] for q in (0, 1)], J(0, 1, 3.4)[1]*.012, CREAM, .9, False) for a_ in np.linspace(0, 6, 7)])
+    f = c.T; M(c, 'you', -1.05, 3.5, y=.45, sit=True, eyes='open', look=(3, 0), mouth=say(c, (11, .0, 1), e='flat'), armR=-.5, eR=-.6)
+    M(c, 'wan', .68, 3.5, y=.45, sit=True, flip=True, eyes='open' if f < T(12) else 'happy', mouth=say(c, (12, 0, 1), e='smile'), armR=-.4-.7*has(c, 12, 0, .8), eR=-.4, look=(-3, 0), tilt=.06*has(c, 12, 0, 1))
+@tk(13, 0, 19, 1, 'YM', EVE, [(13, 0, R_(.2, 1.7, .8, .5, 1.5, 7.2, 1300), 6.2), (14, .2, R_(.9, 1.6, 3.4, .5, 1.45, 7.2, 1400), 3.8), (16, 0, R_(1.2, 1.6, 3.6, 1.0, 1.4, 7.2, 1450), 3.6), (18, 0, R_(1.4, 1.6, 3.9, 1.2, 1.35, 7.1, 1500), 3.2), (19, 1, R_(1.4, 1.6, 4.1, 1.2, 1.3, 7.1, 1560), 3.0)], fade=.3)
+def _(c): # 回忆：昨晚，院门口，万小山连比画带演
+    f = c.T; crush = T(19, .3)
+    nose = has(c, 14, .1, 1); blk = has(c, 16, .1, .9); grab = has(c, 17, .1, 1)
+    arm = -2.3*nose-1.6*blk-1.2*grab-.4
+    stick = lib6.shuz if (nose or blk or f < T(14)) and f < T(16, .6) else None
+    M(c, 'wan', .2, 7.2, eyes='happy' if f < T(15) else ('open' if f < T(19, .3) else 'wide'), mouth=say(c, (13, 0, 1), (14, 0, 1), (15, 0, 1), (16, 0, 1), (17, 0, 1), (19, 0, 1), e='flat' if f < crush else 'o'),
+      armR=arm, eR=-1.6*nose-.8*blk, armL=-1.1*grab, eL=-.5*grab, handR=stick, look=(3, 0) if f < crush else (3, -1), hy=-8*grab, lean=.15*grab)
+    T(16, .6) < f < T(16, .9) and c.F(lambda F, J: burst(F, J, .55, 1.5, 7.1, (f-T(16, .6))/(T(16, .9)-T(16, .6)), 1, .25, 5, CREAM))
+    hold_ = f < crush; tense = c.on(15, .5, .5)
+    M(c, 'shen', 1.6, 7.2, flip=True, eyes='half' if f < T(15, .3) else 'open', mouth=say(c, (18, 0, 1), e='flat'), armR=-1.0-.2*tense, eR=-1.2, handR=lib7cup if hold_ else None, look=(-3, 0), lean=.08*tense, hx=1.5*math.sin(c.t*30)*tense*(f < crush))
+    s = f-crush
+    0 < s < .5 and c.F(lambda F, J: [F.dot(*(J(1.25+.25*math.cos(k*1.3)*s*2, 1.05-1.2*s*s+.15*math.sin(k)*s, 7.1)[0]), J(0, 1, 7.1)[1]*.022, CREAM, 1-s*1.6, False) for k in range(9)])
+    s > .25 and c.P('bowl', 1.2, 7.05, .5, y=.02, fl=0, key=-.1)
+    c.post(lambda V: memtint(V))
+@tk(20, 0, 21, 1, 'TP', TPD, [(20, 0, R_(.2, 1.45, .4, .3, 1.15, 3.4, 1400), 3.0), (21, 0, R_(.6, 1.35, .9, .9, 1.0, 3.3, 1450), 2.4), (21, 1, R_(.6, 1.35, 1.0, .9, 1.0, 3.3, 1460), 2.3)], fade=.3)
+def _(c):
+    f = c.T; dig = c.on(20, .1, .6); up = c.on(20, .6, .5)
+    M(c, 'you', -1.05, 3.5, y=.45, sit=True, eyes='open' if f < T(21) else 'half', look=(3, -1), mouth='flat')
+    M(c, 'wan', .68, 3.5, y=.45, sit=True, flip=True, eyes='open' if f < T(21) else 'happy', mouth=say(c, (21, 0, 1), e='grin'), armR=-1.0*dig, armL=-1.0*dig, eR=-.6, eL=-.6, lean=.3*dig*(1-up), hy=12*dig*(1-up))
+    if up > 0:
+        for k in range(8): c.P('bowl', 1.05, 3.25, 1.5, y=.1+.35*up+k*.09, fl=0, key=-.1)
 # 后山下来的闭关师兄
 @tk(22, 0, 25, 1, 'SD', AFT, [(22, 0, R_(-.6, 1.7, -1.6, .2, 1.65, 8, 1300), 8.), (23, .5, R_(-.2, 1.65, 1.6, .3, 1.5, 6.5, 1380), 4.4), (25, 1, R_(-.1, 1.6, 2.0, .3, 1.5, 6.4, 1400), 4.1)], fade=.45)
 def _(c):
