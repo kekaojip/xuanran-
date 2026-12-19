@@ -15,7 +15,7 @@ jobs:
       - run: pip install -q faster-whisper==1.1.1
       - name: 识别
         run: |
-          EP=$(git diff --name-only HEAD~1 HEAD | grep asr.txt | head -1 | cut -d/ -f1); echo $EP
+          EP=$(grep -l . ep*/asr.txt | tail -1 | cut -d/ -f1); echo $EP
           cd $EP && python3 - <<'PY'
           import json
           from faster_whisper import WhisperModel
