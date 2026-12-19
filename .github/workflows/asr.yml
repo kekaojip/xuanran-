@@ -1,0 +1,31 @@
+name: asr
+on:
+  push:
+    branches: [main]
+    paths: ['ep*/asr.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper==1.1.1
+      - name: 识别
+        run: |
+          EP=$(git diff --name-only HEAD~1 HEAD | grep asr.txt | head -1 | cut -d/ -f1); echo $EP
+          cd $EP && python3 - <<'PY'
+          import json
+          from faster_whisper import WhisperModel
+          m=WhisperModel('medium',device='cpu',compute_type='int8',cpu_threads=4)
+          seg,info=m.transcribe('asr_in.flac',language='zh',word_timestamps=True,vad_filter=False,beam_size=5,initial_prompt='以下是普通话的句子，修仙小说旁白。')
+          out=[]
+          for s in seg:
+              out.append({'s':s.start,'e':s.end,'t':s.text,'w':[[w.word,w.start,w.end] for w in s.words]}); print(round(s.start,2),s.text,flush=True)
+          json.dump(out,open('asr.json','w'),ensure_ascii=False)
+          PY
+          git config user.name claude; git config user.email claude@users.noreply.github.com
+          git fetch -q origin out; git checkout -q -B out origin/out; cp $EP/asr.json /tmp/a.json 2>/dev/null || true
+          git checkout -q out; cp /tmp/a.json asr_$EP.json; git add asr_$EP.json; git commit -qm "asr $EP"; git push -q origin out
