@@ -21,7 +21,7 @@ jobs:
         with:
           path: sp01/src/T_*.png
           key: tex-${{ hashFiles('sp01/src/*.py') }}
-          restore-keys: tex-none
+          restore-keys: tex-
       - name: 渲染
         run: |
           nproc; mkdir -p out; export OUT="$PWD/out"

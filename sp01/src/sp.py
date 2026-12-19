@@ -11,8 +11,9 @@ def prep_sp(S):
     if 'lamp' not in S: S['lamp'] = (bake('oillamp', 80, 96, lampdraw, 3), .30, .36)
 lib6.prep = prep_sp
 def hud_sp(t):
-    for b0, b1, s in ((22, 28, '七天前'), (28, 30, '穿越前'), (35, 38, '第三晚'), (52, 54, '穿越前'), (68, 78, '第二天 · 天刚亮'), (78, 91, '当天晚上')):
+    for b0, b1, s in ((22, 28, '七天前'), (28, 30, '穿越前'), (35, 38, '第三晚'), (52, 54, '穿越前'), (68, 78, '第二天 · 天刚亮'), (78, 90, '当天晚上')):
         if T(b0) <= t < T(b1): return s
+    if t >= T(78): return '当天晚上'
     return '番外' if t >= T(1) else ''
 def M(c, who, x, z, **o): c.M(who, x, z, **dict(dict(eyes='open', mouth='flat'), **o))
 def jolt(c, t0, amp, k=8.):
@@ -291,6 +292,12 @@ if __name__ == '__main__':
         for t in ts: q = cv2.resize(frame(t), (640, 360), interpolation=cv2.INTER_AREA); cv2.putText(q, f"{t:.1f}", (560, 30), 0, .7, (0, 0, 255), 2); I.append(q)
         while len(I) % 2: I.append(np.zeros((360, 640, 3), np.uint8))
         cv2.imwrite(sys.argv[2], np.vstack([np.hstack(I[k:k+2]) for k in range(0, len(I), 2)]), [1, 88])
+    if a == 'mid': # 每个镜头抽一帧拼接触表
+        I = []
+        for i, s in enumerate(SH):
+            t = s['t0']+(s['t1']-s['t0'])*float(sys.argv[3]); q = cv2.resize(frame(t), (640, 360), interpolation=cv2.INTER_AREA); cv2.putText(q, f"{i+1}  {t:.1f}s", (430, 30), 0, .7, (0, 0, 255), 2); I.append(q)
+        while len(I) % 4: I.append(np.zeros((360, 640, 3), np.uint8))
+        cv2.imwrite(sys.argv[2], np.vstack([np.hstack(I[k:k+4]) for k in range(0, len(I), 4)]), [1, 85])
     if a == 'one':
         for t in sys.argv[3:]: cv2.imwrite(f'{sys.argv[2]}_{float(t):05.2f}.jpg', frame(float(t)), [1, 92])
     if a == 'seg':
