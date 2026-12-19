@@ -92,7 +92,7 @@ if __name__=='__main__':
     a=sys.argv[1]; V=View(); V.clean=True
     w,S=xw_build(); w.flat=False
     if a=='尺': # 标尺图：同一个人站门口、床边、窗下、桌旁，梁上再坐一个
-        cam=look_at(.5,2.0,-1.55,-.3,1.9,2.4,620); out=list(xw_props(w,S,cam))
+        cam=look_at(.2,2.4,-3.0,-.2,1.6,2.0,760); out=list(xw_props(w,S,cam))
         for x,z,y,o in ((1.35,.6,0,dict(flip=True)),(-.45,2.6,0,dict(flip=True)),(.95,3.15,0,{}),(-.45,-.45,0,{}),(-.3,2.05,BM1,dict(sit=True,flip=True))): w.man('dizi',x,z,cam,out,y=y,**o)
         cv2.imwrite('标尺图.jpg',V.draw(w,pack(w.T),out,cam,XWL,foc=5,dof=0))
-    if a=='全': cam=look_at(1.0,1.25,-.9,-.6,2.0,2.4,760); cv2.imwrite('全景.jpg',V.draw(w,pack(w.T),list(xw_props(w,S,cam)),cam,XWL,foc=5,dof=0))
+    if a=='全': cam=look_at(1.0,1.5,-1.4,-.5,1.9,2.4,760); cv2.imwrite('全景.jpg',V.draw(w,pack(w.T),list(xw_props(w,S,cam)),cam,XWL,foc=5,dof=0))
