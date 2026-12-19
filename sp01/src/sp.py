@@ -15,7 +15,7 @@ lib6.hudof = hud_sp; lib6.POPS = []
 def M(c, who, x, z, **o): c.M(who, x, z, **dict(dict(eyes='open', mouth='flat'), **o))
 def jolt(c, t0, amp, k=8.):
     s = c.T-t0; 0 <= s < .6 and c.post(lambda V: V.out.__setitem__(slice(None), cv2.warpAffine(V.out, np.float32([[1, 0, amp*math.exp(-s*k)*math.sin(int(c.T*25)*2.4)], [0, 1, amp*.8*math.exp(-s*k)*math.sin(int(c.T*25)*3.1+1)]]), (1920, 1080), borderMode=cv2.BORDER_REFLECT)))
-SHX, SHZ = -.25, 2.05  # 沈师姐蹲在屋中那根梁上（梁面 BM1），离屋脊近，头不顶瓦
+SHX, SHZ = -.45, 2.05  # 沈师姐蹲在屋中那根梁上（梁面 BM1），离屋脊近，头不顶瓦
 YX, YZ = -.5, 2.45    # 你跪在床边，朝左掀着床单说话
 CH = T(1, .53)       # 「噌」：拔剑那一下
 # ================= 第一镜：床尾说话 → 噌 → 镜头抬起来，梁上蹲着沈师姐 =================
