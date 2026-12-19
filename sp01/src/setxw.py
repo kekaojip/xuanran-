@@ -5,17 +5,17 @@
 - 墙高（檐口）2.9 米，人字顶，屋脊 5.0 米（比例表的民居檐口 2.9）。
 - 两根大梁横跨屋子，梁底 2.48、梁面 2.72 米，梁面比人头高出 0.97 米；沈师姐蹲的是靠床那根（z=2.0），身边就是顶脊的短柱。
 - 床靠后墙，床面 0.45 米，床单垂到地，床底藏得下一个人和一只碗；床脚前面一块草编脚垫。
-- 右墙一扇纸窗，月光；左墙是门；右前方桌子和凳子，桌上一盏油灯是全屋唯一的暖光。
+- 右墙一扇纸窗，月光；左墙是门；右前方桌子和凳子，桌上一盏油灯是全屋唯一的暖光。床前到桌子之间留出空地，镜头从床尾这边斜着看床前。
 - 万小山搬走以后，他那半边只剩一只木箱。"""
 import sys
 from sets8 import *
 X=1.8; Z0=-1.6; ZB=3.6; HE=2.9; HR=5.0 # 半宽、前沿、后墙、檐口、屋脊
 BMZ=(.3,2.0); BM0,BM1=2.48,2.72 # 两根大梁：z 位置、梁底、梁面
 BD=(-1.72,.18,2.5,ZB-.05,.45) # 床：x0 x1 z0 z1 床面高
-MAT=(-.95,-.25,1.95,2.38) # 脚垫
-TX,TZ=1.15,1.0 # 桌子
-LX2,LZ2=1.32,1.05 # 油灯
-SX,SZ=1.15,.38 # 凳子
+MAT=(-.6,.1,1.95,2.38) # 脚垫
+TX,TZ=1.15,.15 # 桌子（右前方）
+LX2,LZ2=1.32,.2 # 油灯
+SX,SZ=1.15,-.45 # 凳子
 def roof_y(x): return HE+(HR-HE)*(1-abs(x)/X)
 def t_win(): # 纸窗：木框、窗棂、糊纸，月光从外面透进来
     W_,H_=1.0*U,.9*U
@@ -92,7 +92,7 @@ if __name__=='__main__':
     a=sys.argv[1]; V=View(); V.clean=True
     w,S=xw_build(); w.flat=False
     if a=='尺': # 标尺图：同一个人站门口、床边、窗下、桌旁，梁上再蹲一个
-        cam=look_at(1.0,1.6,-1.45,-.2,1.6,2.2,760); out=list(xw_props(w,S,cam))
-        for x,z,y,o in ((-1.35,1.1,0,{}),(-.55,2.15,0,{}),(1.4,2.75,0,dict(flip=True)),(.4,1.0,0,dict(flip=True)),(.2,1.9,BM1,dict(sit=True))): w.man('dizi',x,z,cam,out,y=y,**o)
+        cam=look_at(.9,1.7,-1.5,-.2,2.1,2.2,650); out=list(xw_props(w,S,cam))
+        for x,z,y,o in ((-1.35,1.1,0,{}),(-1.15,2.15,0,{}),(1.35,2.75,0,dict(flip=True)),(.45,.2,0,dict(flip=True)),(-.35,1.9,BM1,dict(sit=True,flip=True))): w.man('dizi',x,z,cam,out,y=y,**o)
         cv2.imwrite('标尺图.jpg',V.draw(w,pack(w.T),out,cam,XWL,foc=5,dof=0))
-    if a=='全': cam=look_at(1.0,1.6,-1.45,-.2,1.9,2.2,700); cv2.imwrite('全景.jpg',V.draw(w,pack(w.T),list(xw_props(w,S,cam)),cam,XWL,foc=5,dof=0))
+    if a=='全': cam=look_at(1.55,1.3,.6,-.75,2.4,2.4,700); cv2.imwrite('全景.jpg',V.draw(w,pack(w.T),list(xw_props(w,S,cam)),cam,XWL,foc=5,dof=0))

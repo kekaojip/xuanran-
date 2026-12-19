@@ -15,23 +15,23 @@ lib6.hudof = hud_sp; lib6.POPS = []
 def M(c, who, x, z, **o): c.M(who, x, z, **dict(dict(eyes='open', mouth='flat'), **o))
 def jolt(c, t0, amp, k=8.):
     s = c.T-t0; 0 <= s < .6 and c.post(lambda V: V.out.__setitem__(slice(None), cv2.warpAffine(V.out, np.float32([[1, 0, amp*math.exp(-s*k)*math.sin(int(c.T*25)*2.4)], [0, 1, amp*.8*math.exp(-s*k)*math.sin(int(c.T*25)*3.1+1)]]), (1920, 1080), borderMode=cv2.BORDER_REFLECT)))
-SHX, SHZ = .2, 1.9   # 沈师姐蹲在梁上的位置（梁面 BM1），挨着顶脊的短柱
-YX, YZ = .62, 2.36   # 你蹲在床尾，朝左冲着床单底下说话
+SHX, SHZ = -.35, 1.9  # 沈师姐蹲在梁上的位置（梁面 BM1）
+YX, YZ = -1.15, 2.12  # 你蹲在床前，脸冲着床单底下说话（镜头从床尾这边看，你朝右）
 CH = T(1, .53)       # 「噌」：拔剑那一下
 # ================= 第一镜：床尾说话 → 噌 → 镜头抬起来，梁上蹲着沈师姐 =================
-@tk(0, 0, 3, 1, 'XW', XWL, [(0, 0, look_at(1.75, .62, .45, .12, .55, 2.45, 1150), 2.6),
-                           (1, .55, look_at(1.78, .66, .40, .15, .62, 2.45, 1150), 2.6),
-                           (2, .35, look_at(2.05, .92, -.45, .42, 2.45, 2.1, 720), 3.4),
-                           (3, 0, look_at(1.95, 1.05, -.30, .40, 2.6, 2.1, 760), 3.3),
-                           (3, 1, look_at(1.85, 1.25, -.15, .36, 2.85, 2.05, 820), 3.0)], every=.3)
+@tk(0, 0, 3, 1, 'XW', XWL, [(0, 0, look_at(1.3, .62, 1.55, -1.1, .55, 2.35, 1100), 2.5),
+                           (1, .55, look_at(1.32, .64, 1.5, -1.1, .58, 2.35, 1100), 2.5),
+                           (2, .35, look_at(1.6, 1.3, .6, -.75, 2.5, 2.05, 760), 2.9),
+                           (3, 0, look_at(1.55, 1.32, .68, -.72, 2.55, 2.03, 780), 2.8),
+                           (3, 1, look_at(1.45, 1.35, .78, -.7, 2.6, 2.0, 820), 2.6)], every=.3)
 def _(c):
     f = c.T; up = f > CH+.12
-    M(c, 'you', YX, YZ, flip=True, hy=20 if not up else 16, lean=.32 if not up else .02, armR=-.95 if not up else -.35, eR=-.4, armL=-.5 if not up else -.2,
-      eyes='open' if not up else 'wide', look=(-3, 2) if not up else (-1, -4), mouth=say(c, (0, 0, 1), e='flat') if not up else 'o', brow=-.5*up)
+    M(c, 'you', YX, YZ, hy=20 if not up else 16, lean=.32 if not up else .02, armR=-.95 if not up else -.35, eR=-.4, armL=-.5 if not up else -.2,
+      eyes='open' if not up else 'wide', look=(3, 2) if not up else (1, -4), mouth=say(c, (0, 0, 1), e='flat') if not up else 'o', brow=-.5*up)
     drawn = f > CH+.18
     hand = lib6.jian(20) if drawn else people.drawk(0. if f < CH else min(1, (f-CH)/.18))
-    M(c, 'shen', SHX, SHZ, y=BM1, hy=30, armR=-1.0 if drawn else -.25, eR=-.2 if drawn else -.4, handR=hand, armL=-.9, eL=-.7,
-      eyes='half', look=(3, 3), mouth=say(c, (3, 0, 1), e='flat'), lean=.06)
+    M(c, 'shen', SHX, SHZ, y=BM1, hy=30, flip=True, armR=-1.0 if drawn else -.25, eR=-.2 if drawn else -.4, handR=hand, armL=-.9, eL=-.7,
+      eyes='half', look=(-3, 3), mouth=say(c, (3, 0, 1), e='flat'), lean=.06)
     c.B(100, SHX, SHZ, y=BM1+1.95)
 SH.sort(key=lambda s: s['t0'])
 frame = lib6.frame
