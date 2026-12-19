@@ -3,16 +3,16 @@
 原文没写这间屋子，下面全是我们的设计：
 - 屋子 3.6 米宽、5.2 米深，灰泥墙，青砖地，跟第6集杂役通铺同一种墙和地。
 - 墙高（檐口）2.9 米，人字顶，屋脊 5.0 米（比例表的民居檐口 2.9）。
-- 两根大梁横跨屋子，梁底 2.3、梁面 2.52 米，梁面比人头高出 0.77 米；沈师姐蹲的是床前那根（z=2.15），正好在床单前面的空地上方。
-- 床靠后墙，床面 0.45 米，床单垂到地，床底藏得下一个人和一只碗；床脚前面一块草编脚垫。
-- 右墙一扇纸窗，月光；左墙是门；左前方桌子和凳子，桌上一盏油灯是全屋唯一的暖光。床前到桌子之间留出空地，镜头从床尾这边斜着看床前。
+- 大梁横跨屋子，梁底 2.3、梁面 2.52 米，比人头高出 0.77 米；沈师姐蹲的那根在屋子中间（z=2.15），正对床边的空地。
+- 床靠左墙、床头顶着后墙，床面 0.45 米，床单朝屋里垂到地，床底藏得下一个人和一只碗；床边一块草编脚垫。
+- 后墙右半一扇纸窗，月光；右墙前半是门；左前方桌子和凳子，桌上一盏油灯是全屋唯一的暖光。
 - 万小山搬走以后，他那半边只剩一只木箱。"""
 import sys
 from sets8 import *
 X=1.8; Z0=-1.6; ZB=3.6; HE=2.9; HR=5.0 # 半宽、前沿、后墙、檐口、屋脊
-BMZ=(.4,2.15); BM0,BM1=2.3,2.52 # 两根大梁：z 位置、梁底、梁面
-BD=(-1.72,.18,2.5,ZB-.05,.45) # 床：x0 x1 z0 z1 床面高
-MAT=(-.6,.1,1.95,2.38) # 脚垫
+BMZ=(-1.0,2.15); BM0,BM1=2.3,2.52 # 两根大梁：z 位置、梁底、梁面（前一根在镜头身后，平时拍不到）
+BD=(-1.75,-.8,1.65,ZB-.05,.45) # 床：x0 x1 z0 z1 床面高。靠左墙，床头顶着后墙，床单朝屋里（+x）
+MAT=(-.72,-.12,2.95,3.35) # 脚垫：床边
 TX,TZ=-1.15,-.6 # 桌子（左前方）
 LX2,LZ2=-.98,-.55 # 油灯
 SX,SZ=-1.15,-1.2 # 凳子
@@ -60,39 +60,39 @@ def xw_build():
         for s in (-1,1): w.box(s*X-.06*s-.09,s*X-.06*s+.09,0,BM0,z-.09,z+.09,pt,fl=2) # 半嵌在墙里的柱子
     w.box(-.1,.1,HR-.22,HR-.02,Z0,ZB,pl,fl=2) # 脊檩
     for s in (-1,1): x=s*.95; y=roof_y(x); w.box(x-.08,x+.08,y-.2,y-.04,Z0,ZB,pl,fl=2) # 两根腰檩
-    # 门（左墙）
-    dz0,dz1,dh=.6,1.6,2.25; w.quad([(-X+.015,dh,dz0),(-X+.015,dh,dz1),(-X+.015,0,dz1),(-X+.015,0,dz0)],t_door(1.0,2.25),fl=2,key=-.03)
-    fr=t_wood('xwdfr',.12,2.4,'#5a3a2a'); [w.box(-X,-X+.06,0,dh+.1,z-.06,z+.06,fr,fl=2) for z in (dz0-.06,dz1+.06)]; w.box(-X,-X+.06,dh,dh+.12,dz0-.12,dz1+.12,fr,fl=2)
-    # 窗（右墙）
-    wz0,wz1,wy0,wy1=2.3,3.2,1.05,1.95; w.quad([(X-.015,wy1,wz1),(X-.015,wy1,wz0),(X-.015,wy0,wz0),(X-.015,wy0,wz1)],t_win(),fl=38,L=(1.0,0),key=-.03)
-    w.box(X-.12,X,wy0-.07,wy0,wz0-.05,wz1+.05,fr,fl=2) # 窗台
-    # 床
+    # 门（右墙前半）
+    dz0,dz1,dh=.1,1.1,2.25; w.quad([(X-.015,dh,dz1),(X-.015,dh,dz0),(X-.015,0,dz0),(X-.015,0,dz1)],t_door(1.0,2.25),fl=2,key=-.03)
+    fr=t_wood('xwdfr',.12,2.4,'#5a3a2a'); [w.box(X-.06,X,0,dh+.1,z-.06,z+.06,fr,fl=2) for z in (dz0-.06,dz1+.06)]; w.box(X-.06,X,dh,dh+.12,dz0-.12,dz1+.12,fr,fl=2)
+    # 窗（后墙右半）
+    wx0,wx1,wy0,wy1=.5,1.4,1.05,1.95; w.quad([(wx0,wy1,ZB-.015),(wx1,wy1,ZB-.015),(wx1,wy0,ZB-.015),(wx0,wy0,ZB-.015)],t_win(),fl=38,L=(1.0,0),key=-.03)
+    w.box(wx0-.05,wx1+.05,wy0-.07,wy0,ZB-.12,ZB,fr,fl=2) # 窗台
+    # 床：靠左墙，床头在后墙
     x0,x1,z0,z1,h=BD; wd=t_wood('xwbed',2.,.12,'#7d5038',False)
     w.box(x0,x1,h-.17,h-.07,z0,z1,wd,fl=2) # 床板
-    w.box(x0,x1,h-.07,h+.05,z0+.02,z1,t_quilt('xwmatt',1.9,1.05,'#a3936f'),fl=2) # 褥子
-    w.box(x0+.08,x0+.48,h+.05,h+.16,z0+.25,z1-.15,t_quilt('xwpill',.4,.6,'#7c8468'),fl=2) # 枕头
-    w.box(x1-.55,x1-.05,h+.05,h+.17,z0+.12,z1-.08,t_quilt('xwqu2',.5,1.,'#8d9aa2'),fl=2) # 叠好的被子
-    w.box(x0-.06,x0,0,h+.42,z0,z1,wd,fl=2) # 床头板
-    w.box(x0-.02,x1+.02,.0,h,z0+.08,z1-.05,t_wood('xwdark',2,.5,'#1e1a1c',False),fl=2) # 床底的黑
-    w.quad([(x0-.02,h+.06,z0-.02),(x1+.03,h+.06,z0-.02),(x1+.03,.0,z0-.02),(x0-.02,.0,z0-.02)],t_sheet('xwsheet',1.95,.51),fl=2,key=-.02) # 床单前沿
-    w.quad([(x1+.03,h+.06,z0-.02),(x1+.03,h+.06,z1),(x1+.03,.0,z1),(x1+.03,.0,z0-.02)],t_sheet('xwsheet2',1.1,.51),fl=2,key=-.02) # 床尾
+    w.box(x0,x1-.02,h-.07,h+.05,z0,z1,t_quilt('xwmatt2',1.05,1.9,'#a3936f'),fl=2) # 褥子
+    w.box(x0+.15,x1-.15,h+.05,h+.16,z1-.48,z1-.08,t_quilt('xwpill',.6,.4,'#7c8468'),fl=2) # 枕头
+    w.box(x0+.08,x1-.1,h+.05,h+.17,z0+.06,z0+.56,t_quilt('xwqu3',.8,.5,'#8d9aa2'),fl=2) # 叠好的被子
+    w.box(x0,x1,0,h+.42,z1,ZB,wd,fl=2) # 床头板
+    w.box(x0,x1+.02,.0,h,z0+.04,z1,t_wood('xwdark',2,.5,'#1e1a1c',False),fl=2) # 床底的黑
+    w.quad([(x1+.03,h+.06,z0-.02),(x1+.03,h+.06,z1),(x1+.03,.0,z1),(x1+.03,.0,z0-.02)],t_sheet('xwsheet',1.95,.51),fl=2,key=-.02) # 床单（朝屋里那面）
+    w.quad([(x0,h+.06,z0-.02),(x1+.03,h+.06,z0-.02),(x1+.03,.0,z0-.02),(x0,.0,z0-.02)],t_sheet('xwsheet2',1.0,.51),fl=2,key=-.02) # 床尾
     w.quad([(MAT[0],.012,MAT[3]),(MAT[1],.012,MAT[3]),(MAT[1],.012,MAT[2]),(MAT[0],.012,MAT[2])],t_mat(),fl=2,key=-.04) # 脚垫
-    # 桌、凳、木箱
+    # 桌、凳，万小山那半边剩一只木箱
     table(w,TX,TZ,.9,.6,.6,n='xwtab'); table(w,SX,SZ,.36,.36,.42,n='xwstool')
-    ch=t_wood('xwchest',.6,.5,'#7d5038',False); w.box(1.05,1.65,0,.5,ZB-.55,ZB-.08,ch,ch,t_wood('xwchtop',.6,.47,'#8a5a3c',False),fl=2)
+    ch=t_wood('xwchest',.6,.5,'#7d5038',False); w.box(X-.55,X-.08,0,.5,1.6,2.2,ch,ch,t_wood('xwchtop',.47,.6,'#8a5a3c',False),fl=2)
     return w,S
 def xw_props(w,S,cam):
     S['lamp']=(bake('oillamp',80,96,lampdraw,3),.30,.36); o=[]
     put(w,S,'lamp',LX2,LZ2,cam,o,y=.6,fl=0,key=-.1,L=(1.6,0)); put(w,S,'bowl',TX-.25,TZ-.05,cam,o,y=.6,fl=0,key=-.1)
     if 'broomw' not in S: S['broomw']=(bake('broomw',70,300,lambda g:(g.shp(np.array([[31,4],[38,4],[38,190],[31,190]]),'#b08a54',1.8,'#33282b'),g.shp(cr('20,186! 50,186! 66,292! 4,292!',2,True),'#c9ad6e',2,'#33282b',lambda:[g.ln(np.array([[35+(i-4)*3,190.],[35+(i-4)*7,290]]),1.2,'#7a5a34',.9,0,0) for i in range(9)]),g.ln(np.array([[19,198.],[51,198]]),4,'#7a3f2c',1,0,0)),1.6),.36,1.5)
-    put(w,S,'broomw',-X+.2,2.05,cam,o); return o
+    put(w,S,'broomw',X-.18,1.4,cam,o); return o
 SETS8['XW']=(xw_build,xw_props)
-XWL=dict(IN,amb=(.60,.56,.60),lamps=[(LX2,.98,LZ2,.24,.48,.80,6.2),(X-.3,1.5,2.5,.22,.17,.12,3.2)],bright=1.04) # 油灯暖光 + 窗口一点冷月光
+XWL=dict(IN,amb=(.60,.56,.60),lamps=[(LX2,.98,LZ2,.24,.48,.80,6.4),(.95,1.5,ZB-.4,.22,.17,.12,3.0)],bright=1.04) # 油灯暖光 + 窗口一点冷月光
 if __name__=='__main__':
     a=sys.argv[1]; V=View(); V.clean=True
     w,S=xw_build(); w.flat=False
-    if a=='尺': # 标尺图：同一个人站门口、床边、窗下、桌旁，梁上再蹲一个
-        cam=look_at(.9,2.3,-1.5,-.3,2.1,2.4,650); out=list(xw_props(w,S,cam))
-        for x,z,y,o in ((-1.35,1.1,0,{}),(-1.15,2.05,0,{}),(1.35,2.75,0,dict(flip=True)),(-.45,-.6,0,dict(flip=True)),(-.3,2.05,BM1,dict(sit=True,flip=True))): w.man('dizi',x,z,cam,out,y=y,**o)
+    if a=='尺': # 标尺图：同一个人站门口、床边、窗下、桌旁，梁上再坐一个
+        cam=look_at(.5,2.0,-1.55,-.3,1.9,2.4,620); out=list(xw_props(w,S,cam))
+        for x,z,y,o in ((1.35,.6,0,dict(flip=True)),(-.45,2.6,0,dict(flip=True)),(.95,3.15,0,{}),(-.45,-.45,0,{}),(-.3,2.05,BM1,dict(sit=True,flip=True))): w.man('dizi',x,z,cam,out,y=y,**o)
         cv2.imwrite('标尺图.jpg',V.draw(w,pack(w.T),out,cam,XWL,foc=5,dof=0))
-    if a=='全': cam=look_at(1.5,.9,.1,-.6,2.3,2.2,700); cv2.imwrite('全景.jpg',V.draw(w,pack(w.T),list(xw_props(w,S,cam)),cam,XWL,foc=5,dof=0))
+    if a=='全': cam=look_at(1.0,1.25,-.9,-.6,2.0,2.4,760); cv2.imwrite('全景.jpg',V.draw(w,pack(w.T),list(xw_props(w,S,cam)),cam,XWL,foc=5,dof=0))
