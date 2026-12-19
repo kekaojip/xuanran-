@@ -182,7 +182,7 @@ def frame(t):
     if f and q<1 and (PV[0] is None or PV[0][0]!=i): PV[0]=(i,raw(i-1,s['t0']-.02).out.copy())
     V=raw(i,t)
     if f and q<1: V.out[:]=cv2.addWeighted(V.out,ease(q),PV[0][1],1-ease(q),0)
-    if t>TOTAL-.6: V.out[:]=cv2.convertScaleAbs(V.out,alpha=ease((TOTAL-t)/.6))
+    if t>TOTAL-.6 and not os.path.exists('open.txt'): V.out[:]=cv2.convertScaleAbs(V.out,alpha=ease((TOTAL-t)/.6))
     if TWIN[0] is not None: TWIN[0].stdin.write(V.out.tobytes())
     h=hudof(t)
     if h: hudput(V,h,t)
