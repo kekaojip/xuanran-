@@ -27,5 +27,5 @@ jobs:
           json.dump(out,open('asr.json','w'),ensure_ascii=False)
           PY
           git config user.name claude; git config user.email claude@users.noreply.github.com
-          git fetch -q origin out; git checkout -q -B out origin/out; cp $EP/asr.json /tmp/a.json 2>/dev/null || true
-          git checkout -q out; cp /tmp/a.json asr_$EP.json; git add asr_$EP.json; git commit -qm "asr $EP"; git push -q origin out
+          git fetch -q origin out; cp asr.json /tmp/a.json; cd $GITHUB_WORKSPACE
+          git checkout -q -B out origin/out; cp /tmp/a.json asr_$EP.json; git add asr_$EP.json; git commit -qm "asr $EP"; git push -q origin out
