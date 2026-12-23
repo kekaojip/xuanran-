@@ -81,7 +81,12 @@ def listp(V, a, u, red=0.): # 沈师姐的名单
 def card(V, a, who, name, sub, x): # 介绍人物的小卡
     if a <= .01: return
     sheet(V, a, 420, 470, x, 150); im = figim(who, 300, eyes='half', mouth='flat'); ov(V, im[:240], x+210-im.shape[1]/2, 190, a); txt(V, name, x+210, 480, 50, a, '#7a2c20'); txt(V, sub, x+210, 548, 34, a)
-def hudof(t): return '第92天|炼气二层'
+OFF = 3; T0_ = kit.T # 开头加了三句，后面的句号照旧写，这里统一往后挪
+def T(b, f=0.): return T0_(b+OFF, f)
+kit.T = T; lib6.T = T
+def dayn(t): # 开场：第1天飞快翻到第92天
+    a, b = T(-2, .12), T(-1, .70); u = min(1, max(0, (t-a)/(b-a))); return 1+int(round(91*u**1.35))
+def hudof(t): return '第92天|炼气二层' if t >= T(0) else f'第{dayn(t)}天|好感 +1'
 POPS = []; lib6.hudof = hudof; lib6.POPS = POPS
 NIGHTY = dict(NIGHT, amb=(.80, .70, .66), lamps=[(-1.0, 2.2, 6.8, .22, .48, .80, 6.), (1.6, 2.0, 4.2, .18, .40, .66, 5.)])
 TPD = dict(TPM); TPNN = dict(TPN)
@@ -203,6 +208,7 @@ BV = dict(shen=100, zhao=88, qian=76, han=92, wan=95)
 def rules0(c): rules(c)
 def rules(c):
     f = c.T
+    lie(c, 'lumz', LX-1.05, LZ, eyes='closed', mouth='frown', armR=-.4); smoke(c, LX-.05, LH+.5, LZ, .5, 3); M(c, 'wan', 3.35, 6.35, y=LH, flip=True, eyes='open', armR=-1.1, eR=-1.0, handR=lib6.wholeh)
     M(c, 'you', YX, YZ9, y=LH, flip=f > T(10, .95), eyes='open' if f < T(12, .2) else 'half', look=(0, 2) if f < T(9) else (3, 2) if f < T(10, .95) else (3, -5), mouth='flat', armR=-.3-1.0*has(c, 10, .5, .9), eR=-.6, tilt=-.08*c.on(12, .3, .3))
     for k, (w_, x, z) in enumerate(FRD):
         t0 = T(9, .25+.12*k); M(c, w_, x, z, flip=x > 0, eyes='happy' if f > t0 else 'open', mouth='smile' if f > t0 else 'flat', look=(0, -2), armR=-2.2+.25*math.sin(c.t*9) if (f > T(10, .45) and k == 1) else -.25)
@@ -362,6 +368,34 @@ def _(c):
         if math.hypot(x2, z2-6) < 4.3: z2 = 6+(1 if z2 > 6 else -1)*math.sqrt(max(0, 4.3**2-x2*x2))
         M(c, ['dizi', 'xin', 'dizi', 'zhao'][i % 4], x2, z2, walk=run_, run=1, flip=sd < 0, eyes='strain' if i % 2 else 'half', mouth='o' if run_ else 'flat', armR=-2.55 if run_ else -.3, armL=-2.45 if run_ else -.2, eR=-.9, eL=-.9, lean=.1*run_)
     x, z, _, ww, d = way(c, (37, .3, YX-1.6, 6.7), (38, .3, -7.5, 7.6)); f < T(38, .3) and M(c, 'jd', x, z, y=LH if x > -3.5 else 0., walk=ww, run=1, flip=True, eyes='strain', armR=-2.5, armL=-2.4, eR=-.9, eL=-.9)
+# ---- 0 假如 ----
+INN = (('han', -2.75, 7.5, 0), ('shen', -1.75, 7.15, 1), ('wan', .75, 7.1, 2), ('zhao', 1.75, 7.35, 3), ('qian', 2.7, 7.8, 4))
+def plus(V, x, y, s, a): im = kit.pic(('plus', s), 170, 110, lambda g: g.add(f'<text x="85" y="84" {SF} font-size="76" text-anchor="middle" fill="#ffd24a" stroke="#8a3420" stroke-width="16" paint-order="stroke">+1</text>'), s); ov(V, im, x-im.shape[1]/2, y-im.shape[0]/2, a)
+@tk(-3, 0, -1, 1, 'BS', AFT, [(-3, 0, R_(-.4, 2.5, 1.3, -.5, 2.9, 6.3, 1130), 5.), (-3, .5, R_(-.4, 2.35, 1.7, -.5, 2.05, 6.4, 1200), 4.8), (-2, .5, R_(-.3, 2.5, 2.3, -.35, 2.2, 6.9, 1250), 4.6), (-2, .97, R_(-.3, 2.5, 2.5, -.35, 2.25, 6.9, 1260), 4.4), (-1, .42, look_at(-.35, 1.5, 1.7, -.35, 4.05, 6.6, 960), 9.), (-1, 1, look_at(-.35, 1.5, 1.6, -.35, 4.15, 6.6, 940), 9.)], dof=.45, every=.12)
+def _(c):
+    f = c.T; land = T(-3, .36); up = T(-3, .74); d = dayn(f); tw = (f-T(-3))/(land-T(-3)); pr = min(1, max(0, (f-T(-2, .12))/(T(-2, .95)-T(-2, .12))))
+    if f < land: # 手舞足蹈从天上掉下来
+        yc = LH+.45+(1-tw**1.8)*2.75; ro = 4.4*(1-tw)-1.30*tw; y = yc-.55
+        M(c, 'you', YX+.85*math.sin(ro), YZ9+.1, y=LH, dy=yc-.85*math.cos(ro)-LH, rot=ro, contact=0, eyes='wide', mouth='o', armR=-2.4+.6*math.sin(c.t*24), armL=2.2+.6*math.cos(c.t*22), eR=-.4, eL=.4, snap=1)
+        c.F(lambda F, J: [F.rib([J(YX+q*.17, y+1.7+k*.28, YZ9+.3)[0] for k in range(9)], J(0, 1, 6)[1]*.035, CREAM, .75, False, ta=.05, tb=.8) for q in (-3, -1.4, 1.4, 3)])
+    elif f < up: lie(c, 'you', YX-.75, YZ9, eyes='strain', mouth='teeth', armR=-2.2, armL=-2.0)
+    else: M(c, 'you', YX, YZ9, y=LH, eyes='wide' if f < T(-2, .55) else 'open' if f < T(-1, .1) else 'wide', mouth='flat' if f < T(-2, .4) else 'o' if f > T(-1, .15) else 'smile', look=(-4, 0) if f < T(-2, .3) else (4, 0) if f < T(-1, .05) else (2, -7), tilt=-.24*c.on(-1, .05, .3), armR=-.3-1.0*has(c, -2, .55, .95), eR=-.7, armL=-.2)
+    jolt(c, land, 9); v = f-land; 0 < v < .55 and c.F(lambda F, J: (puff(F, JL(J), YX+.2, YZ9, v/.55, 1, 11, 1.3), puff(F, JL(J), YX+.2, YZ9, v/.55, -1, 11, 1.3), ring(F, JL(J), YX, YZ9, v/.55, 1.5, CREAM)))
+    for w_, x, z, k in INN: # 围上来的人：从冷脸到笑脸，越站越近
+        t0 = T(-2, .02+.03*k); xx = x+(YX-x)*.20*pr; zz = z-.25*pr; warm = d > 18+6*k; hot = d > 52+5*k
+        M(c, w_, xx, zz, y=LH, flip=x > YX, walk=0 < pr < 1 and False, eyes='wide' if land < f < up+.1 else 'happy' if hot else 'open' if warm else 'half', mouth='o' if land < f < up+.1 else 'grin' if hot and k % 2 else 'smile' if warm else 'flat', armR=-.3-(1.5+.25*math.sin(c.t*9+k))*(hot and k in (1, 3)), armL=-.2, eR=-.6, lean=.07*pr, look=(3, 1) if f < T(-1) else (2, -4), hy=-3*abs(math.sin(c.t*7+k))*hot)
+        f > t0 and c.B(d, xx, zz, y=LH+2.15, a=min(1, (f-t0)/.2))
+    for i, (x, z) in enumerate(CROWD):
+        M(c, ['dizi', 'xin', 'dizi'][i % 3], x, z, flip=x > 0, look=(0, -2), eyes='happy' if d > 40+(i*11) % 40 else 'open', mouth='smile' if d > 30 else 'flat'); f > T(-2, .1) and c.B(d, x, z, y=2.15, a=min(1, (f-T(-2, .1))/.3))
+    if T(-2, .15) < f < T(-1, .5): # 头顶一个个冒 +1
+        def g(V):
+            for w_, x, z, k in INN:
+                for q in range(2):
+                    u = ((f-T(-2, .15))*1.6+k*.23+q*.5) % 1; X, Y = kit.proj(c.cam, x+(YX-x)*.2*pr+.30, LH+2.42+.55*u, z-.3); plus(V, X, Y, .62, min(1, u*6)*(1-u)**.8)
+        c.post(g)
+    a = c.on(-1, 0, .35); n = max(1, d); a > 0 and skybar(c, n, a); done = T(-1, .70)
+    if a > .3: e = min(1, (a-.3)/.4); X, Y = kit.proj(c.cam, 0, BY+BHI+9, BZ); c.post(lambda V: ov(V, kit.pic('tiandao', 420, 190, lambda g: g.add(f'<text x="210" y="140" {SF} font-size="128" text-anchor="middle" fill="#fff6de" stroke="#7a2c20" stroke-width="16" paint-order="stroke">天道</text>'), 1.), X-210, max(20, Y-120), e))
+    s = f-done; 0 < s < .5 and c.F(lambda F, J: gl_(F, J, 0, BY+5, BZ, 55, .55*(1-s/.5), GOLD))
 kit.SH.sort(key=lambda s: s['t0']); bad = [(a['b'], a['t1'], b['t0']) for a, b in zip(SH, SH[1:]) if abs(a['t1']-b['t0']) > 1e-6]; assert not bad and abs(SH[-1]['t1']-TOTAL) < 1e-6, (bad, SH[-1]['t1'], TOTAL)
 frame = lib6.frame
 import os, kit3

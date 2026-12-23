@@ -2,7 +2,8 @@
 import numpy as np
 exec(open('sfx_open.py').read().split('def drain(')[0]) if 0 else None
 from realsfx import Track, SR
-from kit import T, TOTAL
+from kit import T as T0_, TOTAL
+def T(b,f=0.): return T0_(b+3,f)
 from scipy.signal import butter, sosfilt
 rng=np.random.default_rng(3); tt=lambda d:np.arange(int(d*SR))/SR
 def flt(x,k,f,o=2): return sosfilt(butter(o,f,k,fs=SR,output='sos'),x)
@@ -19,8 +20,13 @@ def ding(f=1320,d=.9): t=tt(d); y=(np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t)+.2
 def chord(d=3.): t=tt(d); return nrm(sum(np.sin(2*np.pi*f*t*(1+.0008*np.sin(5*t)))*g for f,g in ((220,.6),(330,.5),(440,.5),(554,.35),(660,.3),(880,.2)))*np.minimum(1,t/.5)*np.minimum(1,(d-t)/1.2))
 def rainn(d): t=tt(d); n=rng.standard_normal(len(t)); return nrm(flt(n,'bandpass',[700,9000])*.7+flt(rng.standard_normal(len(t)),'bandpass',[200,900])*.5)
 S=Track(TOTAL); A=Track(TOTAL); p=S.put
+# 0 开场
+l=T(-3,.36); p(zipn(l,1500,250),0,.7); p('挥动',.05,.6,.7); p('身体倒地',l,1.); p('木板震',l,.5); p('软东西落地',l+.02,.7); p('布料',T(-3,.74),.5)
+a_,b_=T(-2,.12),T(-1,.70)
+for i in range(0,91,3): p(ding(700*1.0125**i,.25),a_+(b_-a_)*(i/91)**(1/1.35),.17)
+p(chord(2.2),T(-1,0),.4); p(ding(1568,1.4),b_,.5); p(ding(2093,1.4),b_+.04,.3)
 # 1
-h=T(1,.30); p(crack(1.2),0,.4,1.3); p(buzz(h),0,.45); p(zipn(.5,400,1600),T(0,.75),.5); p(crack(),h,1.); p(buzz(.5,130),h,.6); p('身体倒地',h+.42,.9); p('木板震',h+.42,.4); p('布料',T(2,.8),.4)
+z0=T(0); h=T(1,.30); p(crack(1.2),z0,.6,1.3); p(buzz(h-z0),z0,.45); p(zipn(.5,400,1600),T(0,.75),.5); p(crack(),h,1.); p(buzz(.5,130),h,.6); p('身体倒地',h+.42,.9); p('木板震',h+.42,.4); p('布料',T(2,.8),.4)
 for i in range(16): p('脚步_石板',T(4,.08)+i*.09+rng.uniform(0,.04),.22,rng.uniform(.9,1.2))
 # 2
 p(zipn(1.2,900,300),T(5,.1),.5,.8); p('衣服摩擦',T(5,.5),.4); p(ding(523,1.2),T(5,.8),.35); p('软东西落地',T(5,.8),.7); p('挥动',T(7,.55),.5); p('挥动',T(7,.72),.6,.8)
