@@ -5,7 +5,11 @@ from sets3 import *
 from world import _tx
 from people import blade,hold,fing,hilt,broom,vase
 BT=json.load(open(os.environ.get('BEATS','beats.json')))['shots']; E_=[b['end'] for b in BT]; CUES=json.load(open(os.environ.get('STORY','story.json')))['cues']; TOTAL=E_[-1]
-def T(b,f=0.): b=min(b,len(E_)-1); a=E_[b-1] if b else 0.; return a+(E_[b]-a)*f
+_MP=[tuple(zip(*b.get('map',[[0,0],[1,1]]))) for b in BT] # 镜头里写的比例按旧稿算，配音回来后逐小句对到新时间
+def T(b,f=0.):
+    b=min(b,len(E_)-1); a=E_[b-1] if b else 0.
+    if 0<f<1: f=float(np.interp(f,*_MP[b]))
+    return a+(E_[b]-a)*f
 SH=[]
 class C:
     def M(s,who,x,z,**o): ph=sum(map(ord,who))%7+x; o.setdefault('rot',.010*math.sin(s.t*1.7+ph)); o.setdefault('blink',(x*1.37+z)%3); s.w.man(who,x,z,s.cam,s.out,t=s.t,**o)

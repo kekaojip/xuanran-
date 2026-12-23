@@ -16,6 +16,7 @@ HOLD,HMIN=.09,7. # 重击停多久；震动多大才停
 _v={}
 def voice():
     if not _v:
+        if os.path.exists('mouth.npz'): z=np.load('mouth.npz'); _v.update(o=z['o'].astype(float)/255,w=z['w'].astype(float)/255); return _v # 只带口型，不带录音
         fn=next((f for f in ('voice.flac','voice.wav') if os.path.exists(f)),None)
         if fn is None: _v.update(o=np.zeros(1),w=np.zeros(1)); return _v
         a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',fn,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32); h=320; n=len(a)//h; b=a[:n*h].reshape(n,h); e=np.sqrt((b*b).mean(1)); e=np.convolve(e,[.25,.5,.25],'same'); zc=(np.diff(np.sign(b),axis=1)!=0).mean(1); zc=np.convolve(zc,np.ones(5)/5,'same')

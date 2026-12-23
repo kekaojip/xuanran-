@@ -5,7 +5,8 @@ from scipy.signal import butter, sosfilt
 SR = 48000
 rng = np.random.default_rng(11)
 E_=[b['end'] for b in json.load(open(os.environ.get('BEATS','beats.json')))['shots']]; TOTAL=E_[-1]
-def T(b,f=0.): a=E_[b-1] if b else 0.; return a+(E_[b]-a)*f
+_MP=[tuple(zip(*b.get('map',[[0,0],[1,1]]))) for b in json.load(open('beats.json'))['shots']]
+def T(b,f=0.): a=E_[b-1] if b else 0.; f=float(np.interp(f,*_MP[b])) if 0<f<1 else f; return a+(E_[b]-a)*f
 
 def t(d): return np.arange(int(d*SR))/SR
 def env(d, a=.005, r=.3): x = t(d); return np.minimum(1, x/a)*np.exp(-x/r)
