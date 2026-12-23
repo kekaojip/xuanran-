@@ -65,7 +65,12 @@ void r3_post(const float*col,const float*zb,int W,int H,int ow,int oh,float foc,
 
 // ---------- 快渲：两张关键背景按真实深度推算中间帧 ----------
 // 关键帧 c: BGR8 (W×H)，z: 1/深度；相机数组同 r3_draw（x y z cosY sinY cosP sinP f cx cy）
-typedef struct{const uint8_t*c[2];const float*z[2];const float*k[2];int W,H;const float*cam;float w;float*col,*zb;int ow,oh,id,nt;}WJ;
+typedef struct{const uint8_t*c[2];const float*z[2];const float*k[2];int W,H;const float*cam;float w;float*col,*zb;int ow,oh,id,nt;float*F[2];}WJ;
+static void*fw(void*v){WJ*J=v;int j=J->id;const float*k=J->k[j],*c=J->cam;int W=J->W,H=J->H,ow=J->ow,oh=J->oh;float*F=J->F[j];const float*z=J->z[j];for(long i=0;i<(long)ow*oh;i++)F[i]=-1;
+ float A[9]={c[3],0,-c[4], -c[4]*c[6],c[5],-c[3]*c[6], c[4]*c[5],c[6],c[3]*c[5]},B[9]={k[3],-k[4]*k[6],k[4]*k[5], 0,k[5],k[6], -k[4],-k[3]*k[6],k[3]*k[5]},R[9],t[3],d[3]={k[0]-c[0],k[1]-c[1],k[2]-c[2]}; // 关键相机坐标→目标相机坐标
+ for(int a=0;a<3;a++){for(int b=0;b<3;b++)R[3*a+b]=A[3*a]*B[b]+A[3*a+1]*B[3+b]+A[3*a+2]*B[6+b];t[a]=A[3*a]*d[0]+A[3*a+1]*d[1]+A[3*a+2]*d[2];}
+ for(int y=0;y<H;y++){float py=-(y+.5f-k[9])/k[7];for(int x=0;x<W;x++){float px=(x+.5f-k[8])/k[7],iz=z[y*(long)W+x];if(iz<1e-5f)iz=0;float X=R[0]*px+R[1]*py+R[2]+t[0]*iz,Y=R[3]*px+R[4]*py+R[5]+t[1]*iz,Q=R[6]*px+R[7]*py+R[8]+t[2]*iz;if(Q<.05f)continue;float n=iz/Q,u=c[8]+c[7]*X/Q-.5f,w=c[9]-c[7]*Y/Q-.5f;int U=(int)floorf(u),V=(int)floorf(w);for(int b=0;b<2;b++)for(int a=0;a<2;a++){int p=U+a,q=V+b;if(p<0||q<0||p>=ow||q>=oh)continue;float*f=F+q*(long)ow+p;if(n>*f)*f=n;}}}
+ return 0;}
 static void*ww(void*v){WJ*J=v;const float*c=J->cam;int W=J->W,H=J->H,ow=J->ow,oh=J->oh;
  // 目标像素→关键帧的旋转和平移
  float R[2][9],T3[2][3],Rb[2][9],Tb[2][3];for(int j=0;j<2;j++){const float*k=J->k[j];float A[9]={c[3],-c[4]*c[6],c[4]*c[5], 0,c[5],c[6], -c[4],-c[3]*c[6],c[3]*c[5]}; // 列=目标相机的右上前（世界）
@@ -75,15 +80,17 @@ static void*ww(void*v){WJ*J=v;const float*c=J->cam;int W=J->W,H=J->H,ow=J->ow,oh
   for(int a=0;a<3;a++)for(int b=0;b<3;b++)Rb[j][3*a+b]=R[j][3*b+a];for(int a=0;a<3;a++)Tb[j][a]=-(Rb[j][3*a]*T3[j][0]+Rb[j][3*a+1]*T3[j][1]+Rb[j][3*a+2]*T3[j][2]);}
  int y0=oh*(long)J->id/J->nt,y1=oh*(long)(J->id+1)/J->nt;
  for(int y=y0;y<y1;y++){float gi[2]={-1,-1};for(int x=0;x<ow;x++){float rx=(x+.5f-c[8])/c[7],ry=-(y+.5f-c[9])/c[7];float U[2],V[2],E[2],Z[2];
-  for(int j=0;j<2;j++){const float*k=J->k[j],*r=R[j],*t=T3[j];float qx=r[0]*rx+r[1]*ry+r[2],qy=r[3]*rx+r[4]*ry+r[5],qz=r[6]*rx+r[7]*ry+r[8];float iz=gi[j];if(iz<0){int X=(int)((x+.5f)*W/ow),Y=(int)((y+.5f)*H/oh);iz=J->z[j][Y*(long)W+X];}
+  for(int j=0;j<2;j++){const float*k=J->k[j],*r=R[j],*t=T3[j];float qx=r[0]*rx+r[1]*ry+r[2],qy=r[3]*rx+r[4]*ry+r[5],qz=r[6]*rx+r[7]*ry+r[8];float ff=J->F[j][y*(long)ow+x];if(ff>=0){float X=qx+t[0]*ff,Y=qy+t[1]*ff,Q=qz+t[2]*ff;if(Q<1e-4f)Q=1e-4f;U[j]=k[8]+k[7]*X/Q;V[j]=k[9]-k[7]*Y/Q;E[j]=0;Z[j]=ff;gi[j]=ff;continue;}
+   float iz=gi[j];if(iz<0){int X=(int)((x+.5f)*W/ow),Y=(int)((y+.5f)*H/oh);iz=J->z[j][Y*(long)W+X];}
    float bu=0,bv=0,be=1e9f,bz=iz;for(int it=0;it<5;it++){float X=qx+t[0]*iz,Y=qy+t[1]*iz,Q=qz+t[2]*iz;if(Q<1e-4f)break;float u=k[8]+k[7]*X/Q,v=k[9]-k[7]*Y/Q;int ui=(int)u,vi=(int)v;ui=ui<0?0:ui>=W?W-1:ui;vi=vi<0?0:vi>=H?H-1:vi;float kz=J->z[j][vi*(long)W+ui];
      float e,nz;if(kz<1e-5f){nz=0;e=iz*k[7]*(fabsf(t[0])+fabsf(t[1])+fabsf(t[2]));}else{ // 关键帧那点在目标里的深度
       float px=(u-k[8])/k[7],py=-(v-k[9])/k[7],D=1/kz;float wz=Rb[j][6]*px*D+Rb[j][7]*py*D+Rb[j][8]*D+Tb[j][2];nz=wz>1e-3f?1/wz:iz;e=fabsf(nz-iz)*k[7]*(fabsf(t[0])+fabsf(t[1])+fabsf(t[2])*(fabsf(rx)+fabsf(ry)));}
      if(u<-.5f||v<-.5f||u>W-.5f||v>H-.5f)e+=3;if(e<be){be=e;bu=u;bv=v;bz=nz;}if(e<.08f)break;iz=nz;}
    U[j]=bu;V[j]=bv;E[j]=be;Z[j]=bz;gi[j]=bz;}
   float wa=(1-J->w)+1e-4f,wb=J->w+1e-4f;float q0=E[0]>.5f?E[0]-.5f:0,q1=E[1]>.5f?E[1]-.5f:0;wa/=(1+q0*q0*60);wb/=(1+q1*q1*60);if(fabsf(Z[0]-Z[1])>.04f*fmaxf(Z[0],Z[1])){if(E[0]<.6f&&E[1]<.6f){if(J->w<.5f)wb*=.02f;else wa*=.02f;}}
+  {float f0=J->F[0][y*(long)ow+x],f1=J->F[1][y*(long)ow+x];if(f0>=0&&f1<0){wa=1;wb=0;}else if(f1>=0&&f0<0){wa=0;wb=1;}else if(f0>=0&&f1>=0){wa=1-J->w+1e-4f;wb=J->w+1e-4f;if(f0>f1*1.06f+.002f)wb=0;else if(f1>f0*1.06f+.002f)wa=0;}}
   float s=wa+wb;wa/=s;wb/=s;float o[3]={0,0,0};for(int j=0;j<2;j++){float w=j?wb:wa;if(w<.01f)continue;float fx=U[j]-.5f,fy=V[j]-.5f;int X=(int)floorf(fx),Y=(int)floorf(fy);fx-=X;fy-=Y;int X1=X+1,Y1=Y+1;X=X<0?0:X>=W?W-1:X;X1=X1<0?0:X1>=W?W-1:X1;Y=Y<0?0:Y>=H?H-1:Y;Y1=Y1<0?0:Y1>=H?H-1:Y1;const uint8_t*m=J->c[j],*a=m+3*(Y*(long)W+X),*b=m+3*(Y*(long)W+X1),*d=m+3*(Y1*(long)W+X),*e=m+3*(Y1*(long)W+X1);for(int q=0;q<3;q++)o[q]+=w*((a[q]*(1-fx)+b[q]*fx)*(1-fy)+(d[q]*(1-fx)+e[q]*fx)*fy);}
   long i=y*(long)ow+x;for(int q=0;q<3;q++)J->col[3*i+q]=o[q];J->zb[i]=wa>wb?Z[0]:Z[1];}}
  return 0;}
-void r3_warp(const uint8_t*c0,const float*z0,const float*k0,const uint8_t*c1,const float*z1,const float*k1,int W,int H,const float*cam,float w,float*col,float*zb,int ow,int oh,int nt){pthread_t th[8];WJ J[8];for(int i=0;i<nt;i++){J[i]=(WJ){{c0,c1},{z0,z1},{k0,k1},W,H,cam,w,col,zb,ow,oh,i,nt};pthread_create(&th[i],0,ww,&J[i]);}for(int i=0;i<nt;i++)pthread_join(th[i],0);}
+void r3_warp(const uint8_t*c0,const float*z0,const float*k0,const uint8_t*c1,const float*z1,const float*k1,int W,int H,const float*cam,float w,float*col,float*zb,int ow,int oh,int nt){static float*F0,*F1;static long sz;if(sz!=(long)ow*oh){sz=(long)ow*oh;F0=realloc(F0,sz*4);F1=realloc(F1,sz*4);}pthread_t th[8];WJ J[8];for(int st=0;st<2;st++){int m=st?nt:2;for(int i=0;i<m;i++){J[i]=(WJ){{c0,c1},{z0,z1},{k0,k1},W,H,cam,w,col,zb,ow,oh,i,nt,{F0,F1}};pthread_create(&th[i],0,st?ww:fw,&J[i]);}for(int i=0;i<m;i++)pthread_join(th[i],0);}}
 void r3_u8(const float*a,uint8_t*b,long n){for(long i=0;i<n;i++){float v=a[i]+.5f;b[i]=v<0?0:v>255?255:(uint8_t)v;}}

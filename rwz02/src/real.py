@@ -33,20 +33,27 @@ class RView(View):
     def bgk(s,cam,T):
         W,H=round(1920*s.sm),round(1080*s.sm);im,z=R3.render(cur['set'],cur['lit'],cam,W,H,T,s.spp,5,lampk(T))
         if s.sm!=1: im=cv2.resize(im,(1920,1080),interpolation=cv2.INTER_CUBIC);z=cv2.resize(z,(1920,1080),interpolation=cv2.INTER_NEAREST)
+        z=z.astype(F)
+        for _ in range(2): # 物体边上的像素，深度是前后平均出来的，归到前或者后，不然推中间帧时会散成碎点
+            K=np.ones((3,3),np.uint8);hi=cv2.dilate(z,K);lo=cv2.erode(z,K);e=hi>lo*1.18+.004;z=np.where(e,np.where(z>lo+.12*(hi-lo),hi,lo),z)
+        hi=cv2.dilate(z,K);z=np.where(hi>cv2.erode(z,K)*1.18+.004,hi,z) # 边上混了色的一圈跟着前景走，不留在背景里
         return np.ascontiguousarray(im),np.ascontiguousarray(z.astype(F)),s._c(cam,1.,1920,1080)
     def shot(s,w,static,camf,t,sec,dyn,li,every=.64,foc=6.,dof=.8,mem=0.,hud='',cue='',tag=None):
         if getattr(s,'tag',None)!=tag:
             s.tag=tag;s.ks={};n=40;C=[camf(sec*i/n) for i in range(n+1)];p=sum(math.dist(a[:3],b[:3])+2.2*math.dist(a[3:5],b[3:5])+abs(a[5]-b[5])/900 for a,b in zip(C,C[1:]));s.kn=max(1,math.ceil(p/.42));lk=[lampk(s.t0+sec*i/n) for i in range(n+1)]
             if p<1e-4: s.kn=0
-            if lk[0] and any(max(abs(a-b) for a,b in zip(lk[0],q))>.01 for q in lk): s.kn=max(s.kn,math.ceil(sec/.60))
-        n=s.kn;q=min(n-1,int(t/sec*n)) if n else 0
+            if lk[0] and any(max(abs(a-b) for a,b in zip(lk[0],q))>.01 for q in lk): s.kn=max(s.kn,math.ceil(sec/.60));s.kt=[sec*i/s.kn for i in range(s.kn+1)]
+            elif s.kn: # 底图按镜头走过的路均分，走得快的地方多放几张
+                st=np.array([1e-4+math.dist(a[:3],b[:3])+2.2*math.dist(a[3:5],b[3:5])+abs(a[5]-b[5])/900 for a,b in zip(C,C[1:])]);cs=np.concatenate([[0],np.cumsum(st)]);s.kt=[float(v) for v in np.interp(np.linspace(0,cs[-1],s.kn+1),cs,np.linspace(0,sec,n+1))]
+            else: s.kt=[0.,sec]
+        n=s.kn;kt=s.kt;q=max(0,min(n-1,int(np.searchsorted(kt,t,side='right'))-1)) if n else 0
         for i in ((q,q+1) if n else (0,)):
             if i not in s.ks:
-                cc=camf(i*sec/n if n else 0);pr=s.ks.get(i-1);T=s.t0+(i*sec/n if n else 0);k=lampk(T);s.ks[i]=pr if pr is not None and max(abs(a-b) for a,b in zip(cc,pr[3]))<1e-5 and pr[4]==k else (*s.bgk(cc,T),cc,k)
+                cc=camf(kt[i] if n else 0);pr=s.ks.get(i-1);T=s.t0+(kt[i] if n else 0);k=lampk(T);s.ks[i]=pr if pr is not None and max(abs(a-b) for a,b in zip(cc,pr[3]))<1e-5 and pr[4]==k else (*s.bgk(cc,T),cc,k)
         for i in [i for i in s.ks if i<q]: del s.ks[i]
         A,B=s.ks[q],s.ks[q+1 if n else 0];cam=camf(t);c=s._c(cam,1.,1920,1080)
         if not hasattr(s,'c1'): s.c1=np.zeros((1080,1920,3),F);s.z1=np.zeros((1080,1920),F)
-        a=(t/sec*n-q) if n else 0.;LIB.r3_warp(ptr(A[0]),ptr(A[1]),ptr(A[2]),ptr(B[0]),ptr(B[1]),ptr(B[2]),1920,1080,ptr(c),ctypes.c_float(a),ptr(s.c1),ptr(s.z1),1920,1080,2)
+        a=min(1.,max(0.,(t-kt[q])/max(1e-6,kt[q+1]-kt[q]))) if n else 0.;LIB.r3_warp(ptr(A[0]),ptr(A[1]),ptr(A[2]),ptr(B[0]),ptr(B[1]),ptr(B[2]),1920,1080,ptr(c),ctypes.c_float(a),ptr(s.c1),ptr(s.z1),1920,1080,2)
         if dyn: D=pack(dyn);fog=s._li(li);LIB.r3_draw(ptr(D),len(D),ptr(c),ptr(np.array(w.sun,F)),ptr(s.so),ctypes.c_float(s.span),ptr(fog),ptr(s.c1),ptr(s.z1),1920,1080,2,2,0)
         c=cv2.convertScaleAbs(s.c1);q=cv2.resize(c,(240,135),interpolation=cv2.INTER_AREA);hi=cv2.subtract(q,(168,168,168,0));gl=cv2.resize(cv2.GaussianBlur(hi,(0,0),7),(1920,1080),interpolation=cv2.INTER_CUBIC);c=cv2.addWeighted(c,1.,gl,.16,0) # 只留一点柔光，不虚化、不加纸纹
         if not hasattr(s,'vv'): yy,xx=np.mgrid[0:1080,0:1920].astype(F);s.vv=np.repeat((255*(1-.09*np.clip(((xx/1920-.5)/.62)**2+((yy/1080-.47)/.72)**2-.35,0,1))).astype(np.uint8)[...,None],3,2)
