@@ -1,0 +1,46 @@
+name: rwz2
+on:
+  push:
+    branches: [main]
+    paths: ['rwz02/整片.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: rwz2
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取现成的贴图（tex 分支），缺的会当场补画
+        run: |
+          set -eo pipefail
+          git fetch -q --depth 1 origin tex-rwz01
+          for f in tex; do git show FETCH_HEAD:$f.tar | tar x -C rwz02/src; done
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends librsvg2-bin ffmpeg fonts-noto-cjk fonts-noto-cjk-extra gcc
+          pip install --quiet numpy scipy opencv-python-headless pillow
+      - run: cd rwz02/src && time bash part.sh ${{ matrix.p }} 20
+      - uses: actions/upload-artifact@v4
+        with: {name: 'seg${{ matrix.p }}', path: rwz02/src/seg, retention-days: 3, compression-level: 0}
+  join:
+    needs: part
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg librsvg2-bin fonts-noto-cjk gcc
+          pip install --quiet numpy scipy opencv-python-headless pillow
+      - uses: actions/download-artifact@v4
+        with: {path: rwz02/src/seg, merge-multiple: true}
+      - run: cd rwz02/src && bash join.sh
+      - run: |
+          cd out && git init -q -b out-rwz02 && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "人物志向之礼写实版 ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out-rwz02
