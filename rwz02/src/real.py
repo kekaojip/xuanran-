@@ -11,7 +11,7 @@ REL=dict(TJ=((.57,.60,.60),(.27,.36,.42),(.30,.32,.34),None),PK=((.59,.61,.60),(
  HSN=((.42,.38,.42),(.16,.30,.46),(.16,.32,.50),(-2.55,.7,6.4,(.10,.34,.62),3.2)),CKD=((.52,.53,.56),(.30,.39,.46),(.28,.34,.36),(0,1.9,9.2,(.44,.52,.26),1.2)),DAY=((.58,.61,.60),(.31,.36,.38),(.32,.34,.34),None),
  CJL=((.55,.60,.62),(.34,.40,.43),(.40,.44,.40),None),CJN=((.36,.40,.46),(.14,.24,.36),(.16,.30,.44),(2.35,.8,4.9,(.12,.32,.52),1.6)),KZL=((.40,.47,.54),(.16,.28,.42),(.14,.28,.42),None),DGL=((.4,.45,.5),(.2,.3,.4),(.1,.2,.3),None))
 DIR=dict(CJL=(-.3,.6,-.2),CJN=(-.2,.8,.4),KZL=(-.5,.7,.35),QJN=(-.6,.4,.3),HSN=(-.8,.3,-.1))
-GAIN=dict(TJ=1.08,QJN=1.42,PK=1.10,DAY=1.12,QJ=1.12,CKD=1.14,TJN=1.2,SEA=1.25,HSN=1.22,CJN=1.32,KZL=1.18,CJL=1.24)
+GAIN=dict(TJ=1.08,QJN=1.42,PK=1.10,DAY=1.12,QJ=1.12,CKD=1.14,TJN=1.2,SEA=1.25,HSN=1.22,CJN=1.32,KZL=1.18,CJL=1.34)
 cur=dict(lit='TJ')
 def light(c,x,y,z,fb):
     amb,sun,rim,lp=REL[cur['lit']];g=GAIN.get(cur['lit'],1.22);amb,sun=[v*g for v in amb],[v*g*1.12 for v in sun];ya=c.cam[3];X=np.array([math.cos(ya),0,-math.sin(ya)]);Fw=np.array([math.sin(ya),0,math.cos(ya)]);proj=lambda v:np.array([v@X*fb,v[1],-(v@Fw)+.30])
@@ -37,7 +37,7 @@ class RView(View):
         if getattr(s,'tag',None)!=tag:
             s.tag=tag;s.ks={};n=40;C=[camf(sec*i/n) for i in range(n+1)];p=sum(math.dist(a[:3],b[:3])+2.2*math.dist(a[3:5],b[3:5])+abs(a[5]-b[5])/900 for a,b in zip(C,C[1:]));s.kn=max(1,math.ceil(p/.42));lk=[lampk(s.t0+sec*i/n) for i in range(n+1)]
             if p<1e-4: s.kn=0
-            if lk[0] and any(max(abs(a-b) for a,b in zip(lk[0],q))>.01 for q in lk): s.kn=max(s.kn,math.ceil(sec/.30))
+            if lk[0] and any(max(abs(a-b) for a,b in zip(lk[0],q))>.01 for q in lk): s.kn=max(s.kn,math.ceil(sec/.60))
         n=s.kn;q=min(n-1,int(t/sec*n)) if n else 0
         for i in ((q,q+1) if n else (0,)):
             if i not in s.ks:

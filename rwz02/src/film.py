@@ -111,7 +111,6 @@ def _(c): # 把金身往身体里一收，换黄衣裳
 # ================= 二 · 禁地前夜 =================
 def camp(c,look=0,sk=()): # 山上别的人，各忙各的
     N=(1.06,0); BF(c); t=c.t; c.M('dizi',-4.0,6.3,sit=True,eyes='closed' if math.sin(t*.9)<.3 else 'open',mouth='frown',armR=-1.2,eR=-1.5,armL=-.9,eL=-1.5,tilt=.07*math.sin(t*2),L=N); c.M('meng',-1.55,7.2,flip=True,sit=True,eyes='open',look=(0,4),mouth='flat',armR=-.9-.16*math.sin(t*4),handR=wipe,L=N); x=-4.6+.8*math.sin(t*.7); c.M('jie',x,9.3,walk=abs(math.cos(t*.7))>.25,flip=math.cos(t*.7)<0,eyes='open',mouth='frown',armR=-.2,L=N); c.M('shou',-3.1,9.7,flip=True,eyes='half',mouth='flat',armR=-1.2-.1*math.sin(t*3),eR=-1.6,L=N)
-    c.M('dizi',4.55,8.55,y=1.42,flip=True,sit=True,eyes='open',look=(-2,4),mouth='frown',L=(1.0,0))
 def HS_(c,**o): c.M('han',2.45,5.5,**dict(dict(flip=True,sit=True,eyes='half',mouth='flat',armR=-.5,armL=.3,L=(1.06,0)),**o))
 def HUA(c,x=-.35,z=6.2,**o): c.M('huang',x,z,**dict(dict(eyes='open',mouth='smile',armR=-.2,L=(1.06,0)),**o))
 @tk(5,0,6,1,'HSH',HSN,[(5,0,R_(-1.5,1.7,-.7,-2.0,1.65,6,1200),6),(5,.7,R_(-1.2,1.7,-.6,-1.4,1.65,6,1220),6),(6,.35,R_(.9,1.6,1.4,1.6,1.25,6,1300),4.4),(6,1,R_(1.2,1.5,2.0,1.9,1.15,6,1320),3.9)],fade=.4)
@@ -206,7 +205,7 @@ def _(c):
         if a>0: fire(c,x,1.09,LZ3+.08,.80*fl*(.4+.6*a),a)
         s=f-t0
         if 0<s<2.6: c.F(lambda F,J,x=x,s=s:[F.rib([J(x+.09*math.sin(v*6+f*2+j)*v,1.16+1.0*v*min(1,s*1.3),LZ3)[0] for v in np.linspace(0,1,16)],J(x,1,LZ3)[1]*.075,(190,195,200),.62*(1-s/2.6),False,ta=.4,tb=.7) for j in (0,2)])
-    dark(c,.24*sum(ease((f-t)/.4) for t in OUT))
+    dark(c,.10*sum(ease((f-t)/.4) for t in OUT))
 # ================= 六 · 一张柜台 =================
 def KEEP(c,**o): OLD(c,1.2,5.0,'xzl3',**dict(dict(flip=True,L=(1.05,0)),**o))
 @tk(29,0,31,1,'KZ',KZL,[(29,0,R_(-1.5,1.7,-1.4,.0,1.55,5,1150),6.2),(29,.6,R_(-.9,1.55,-.2,.2,1.35,5,1290),5),(29,1,R_(-.3,1.5,.8,.6,1.25,5,1350),4.2),(30,.3,R_(-.2,1.48,1.1,.55,1.22,5,1360),3.9),(31,1,R_(-.5,1.48,.9,.2,1.25,5,1360),4)],fade=.5)
@@ -216,9 +215,9 @@ def _(c):
     not up and c.F(lambda F,J:[F.dot(*J(.85-.35*u,1.75+.6*u,4.9)[0],J(0,1,4.9)[1]*(.03+.05*u),(235,240,240),.75*(1-u),False) for i in range(3) for u in [(f*.45+i/3)%1]])
 @tk(32,0,33,1,'KZ',KZL,[(32,0,R_(-.2,1.48,1.2,.5,1.25,5,1370),3.9),(32,.6,R_(-.1,1.45,1.6,.8,1.2,5,1380),3.5),(33,.1,R_(.0,1.5,1.0,.9,1.2,5,1360),4),(33,1,R_(.2,1.8,-1.2,.6,1.35,5,1200),6)])
 def _(c):
-    f=c.T; wp=f>T(32,.86); KEEP(c,eyes='half' if f<T(32,.42) else 'happy' if f<T(32,.86) else 'half',look=(0,4) if wp else (3,2) if f<T(32,.3) else (0,0),brow=.6,mouth='talk' if has(c,32,.05,.97) else 'none',armR=-1.0-.3*math.sin(f*3.4) if not wp else -1.25+.25*math.sin(f*4.5),eR=-.5 if not wp else -.2,armL=-.5,tilt=shake_(c,32,.05,.3,.07,5)+.05*wp,lean=.05+.10*wp,handR=(lambda P,O,ink,G,E:P('M-12 46Q2 38 16 46L19 60Q2 66 -14 60Z','#d9d2bd',ink,1.7)) if wp else None); c.M('hanq',-.75,3.75,L=(1.05,0),eyes='open' if f<T(32,.5) else 'half',mouth='flat',armR=-.3,armL=.15,look=(2,0),brow=.5)
+    f=c.T; wp=f>T(32,.86); KEEP(c,eyes='half' if f<T(32,.42) else 'happy' if f<T(32,.86) else 'half',look=(0,4) if wp else (3,2) if f<T(32,.3) else (0,0),brow=.6,mouth='talk' if has(c,32,.05,.97) else 'none',armR=-1.0-.3*math.sin(f*3.4) if not wp else -1.25+.25*math.sin(f*4.5),eR=-.5 if not wp else -.2,armL=-.5,tilt=shake_(c,32,.05,.3,.07,5)+.05*wp,lean=.05+.10*wp,handR=(lambda P,O,ink,G,E:P('M-12 46Q2 38 16 46L19 60Q2 66 -14 60Z','#d9d2bd',ink,1.7)) if wp else None); c.M('hanq',-.50,3.75,L=(1.05,0),eyes='open' if f<T(32,.5) else 'half',mouth='flat',armR=-.3,armL=.15,look=(2,0),brow=.5)
 def bag(P,O,ink,G,E): P('M-10 44Q1 38 13 44Q21 60 14 70Q2 76 -11 70Q-18 58 -10 44Z','#c9ad6e',ink,1.9); P('M-9 46Q2 51 12 46',None,'#8a3a2c',2.8)
-@tk(34,0,35,1,'KZ',KZL,[(34,0,R_(-.6,1.55,-.3,.1,1.4,5,1290),5),(34,1,R_(-.6,1.5,.3,.0,1.35,5,1330),4.6),(35,.2,R_(.1,1.45,1.0,.8,1.22,5,1370),3.9),(35,1,R_(.2,1.45,1.3,.85,1.2,5,1380),3.6)],fade=.45)
+@tk(34,0,35,1,'KZ',KZL,[(34,0,R_(-.6,1.55,-.3,.1,1.4,5,1290),5),(34,1,R_(-.6,1.5,.3,.0,1.35,5,1330),4.6),(35,.36,R_(.1,1.45,1.0,.8,1.22,5,1370),3.9),(35,1,R_(.2,1.45,1.3,.85,1.2,5,1380),3.6)],fade=.45)
 def _(c):
     f=c.T; gv=T(34,.80); x,z,_,w,d=way(c,(34,.25,-3.6,2.9),(34,.64,-.95,3.7),(35,.02,-.95,3.7),(35,.14,.25,3.65)); zx,zz,_,zw,_=way(c,(34,.90,.40,3.55),(35,.20,-4.2,2.6)); c.M('zhai',zx,zz,walk=zw,flip=f>T(34,.62),eyes='angry' if f<gv else 'happy',mouth='teeth' if f<T(34,.6) else 'flat' if f<gv else 'grin',armR=-1.5-.5*(math.sin(f*9)>0) if f<T(34,.6) else -1.3 if f<T(34,.92) else -.6,eR=-.2,handR=bag if f>gv else None,L=(1.05,0)) if zx>-4.1 else None
     OLD(c,1.95,4.98,'xzl3',flip=True,L=(1.05,0),eyes='closed' if f<T(34,.55) else 'open' if f<T(35) else 'happy' if f<T(35,.5) else 'open',brow=.8,armR=-1.6-.1*math.sin(f*8) if f<T(34,.6) else -.5 if f<T(35,.12) else -1.5+.08*math.sin(f*6),armL=-1.5+.1*math.sin(f*8) if f<T(34,.6) else -.3 if f<T(35,.12) else -1.35,eR=-.2,lean=-.10 if f<T(34,.6) else .16 if f>T(35,.12) else 0,mouth='talk' if has(c,35,.20,.98) else 'none')

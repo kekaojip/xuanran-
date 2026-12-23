@@ -241,6 +241,7 @@ def draw2(c,who,x,z,o,q,i,t,m):
     R['hx']=qz(R['hx']+2.2*math.sin(t*.55*q['r']+ph0*2)*(1-wk)*(not sit),.25)
     o['t']=0.; o['rig']=R; lt,lk_=real.light(c,x,y,z,fb); key=('s',who,world.key_({k:a for k,a in o.items() if k not in('rig','blink')}),repr(R),round(psi,1),round(pitch,2),sq,bend,lk_); sc=real.scale(c,x,z,size)
     tx=world.live(key+(sc,),lambda:soft.image(who,o,round(psi,1),round(pitch,2),sq,bend,lt,sc)); k=1.75/300*size; w2=1-.13*(1-abs(bq)); fy=(soft.CH-soft.FY)*k
-    if o.get('contact',1) and not air and y<2: real.blob(c,x,y,z,size*(1.15 if sit else 1.))
-    c.w.bill(tx,x,z,soft.CW*k*w2,soft.CH*k,c.cam,y=y-fy+dy+(.13 if o.get('sit') else 0),ground=y+(.13 if o.get('sit') else 0),fl=1,L=(1,0),flip=fb<0,rot=rot,piv=(0,fy),out=c.out); c.out[-1][-3]=c.out[-2][-3]=36
+    fly=(snap or air) and y>.12
+    if o.get('contact',1) and not air and not fly and y<2: real.blob(c,x,y,z,size*(1.15 if sit else 1.))
+    c.w.bill(tx,x,z,soft.CW*k*w2,soft.CH*k,c.cam,y=y-fy+dy+(.085 if o.get('sit') else 0),ground=(0. if fly else y)+(.085 if o.get('sit') else 0),fl=0 if fly and y>3 else 1,L=(1,0),flip=fb<0,rot=rot,piv=(0,fy),out=c.out); c.out[-1][-3]=c.out[-2][-3]=36
 def install(lib6,film): wind3.install(lib6); lib6.run=run; film.jolt=jolt_(film.jolt)
