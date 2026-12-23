@@ -3,13 +3,13 @@
 from sets7 import *
 from setsxz import *
 import setsxz,xzl,world,people,nature
-C['xzlg']=dict(cloth='#3a4668',light='#66769e',belt='#c9a052',hair='#b9b2a2',tie='#c9a052')   # 化神本相，墨蓝袍金腰带
-C['xzl3']=dict(cloth='#7a5f48',light='#9c7f63',belt='#4a3a2c',hair='#a69e8c',tie='#5a4636')   # 客栈掌柜
-C['feng']=dict(cloth='#5c6a52',light='#83917a',belt='#2f3428',hair='#77746c',tie='#2f3428')
+C['xzlg']=dict(cloth='#2f5f9e',light='#6298cf',belt='#e0a83c',hair='#d2c9b6',tie='#e0a83c')   # 化神本相，墨蓝袍金腰带
+C['xzl3']=dict(cloth='#94603a',light='#ba8450',belt='#4a6a5a',hair='#c4b9a4',tie='#4a6a5a')   # 客栈掌柜
+C['feng']=dict(cloth='#6d7f3e',light='#8fa04e',belt='#7a3a24',hair='#77746c',tie='#2f3428')
 C['hu']=dict(cloth='#3a2d38',light='#5d4a58',belt='#8e2f2a',hair='#241f22',tie='#8e2f2a')
-C['zhai']=dict(cloth='#6b4a86',light='#9473ae',belt='#33233f',hair='#2b2433',tie='#33233f')
+C['zhai']=dict(cloth='#7d4aa0',light='#9d68c0',belt='#33233f',hair='#2b2433',tie='#33233f')
 C['xie1']=dict(cloth='#8e1c1c',light='#c23a30',belt='#4a0c10',hair='#6a1014',tie='#4a0c10'); C['xie2']=dict(cloth='#8e1c1c',light='#c23a30',belt='#4a0c10',hair='#3a0a0e',tie='#4a0c10')
-def fengf(P,O,ink,G,E): P('M-14 -15L5 -11',None,'#55524a',4.6); P('M17 -11L35 -15',None,'#55524a',4.6); P('M12 14Q2 16 -6 40M18 14Q27 16 35 40',None,'#77746c',3.6); P('M8 32Q15 36 22 32Q21 52 15 66Q9 52 8 32Z','#77746c',ink,1.4)
+def fengf(P,O,ink,G,E): P('M-14 -15L5 -11',None,'#55524a',4.6); P('M17 -11L35 -15',None,'#55524a',4.6); P('M12 14Q2 16 -6 40M18 14Q27 16 35 40',None,'#77746c',3.6); P('M8 32Q15 36 22 32Q21 52 15 66Q9 52 8 32Z','#77746c',None)
 def huf(P,O,ink,G,E): P('M-16 -18L6 -10',None,'#241f22',6); P('M16 -10L37 -18',None,'#241f22',6); P('M-14 14Q0 24 12 14Q28 24 42 12Q44 40 14 56Q-14 42 -14 14Z','#241f22',ink,1.8); P('M6 25q8 5 16 0',None,'#c9857a',2.6)
 def sick(P,O,ink,G,E): xzl.beardw(P,O,ink,G,E); P('M-9 13q6 4 12 0M20 13q6 4 12 0',None,'#8a7a5c',1.6,.8)
 K['xzlg']=dict(faceExtra=xzl.beardw); K['xzl3']=dict(faceExtra=sick); K['feng']=dict(faceExtra=fengf); K['hu']=dict(faceExtra=huf); K['zhai']=dict(faceExtra=lambda P,O,ink,G,E:(P('M-14 -13L5 -16M17 -16L35 -13',None,ink,4.6),P('M10 14Q3 13 -3 20M18 14Q25 13 31 20',None,'#2b2433',3)))

@@ -68,6 +68,7 @@ def bolt(F,J,x,z,t,a=1.,n=5,h=1.6,col=BLUE): # 身上乱窜的电
 def fu(ch='#c4332a'): return hold_fu
 def hold_fu(P,O,ink,G,E): P('M-9 38L13 36L16 70L-7 72Z','#d9e0b0',ink,1.6); P('M2 43q8 6 0 12q-7 6 4 11',None,'#5a2a8a',2.4)
 def shake_(c,b,f0,f1,a=.10,w=11): return a*math.sin(c.t*w)*has(c,b,f0,f1)
+for k_,b_ in (('han','#7a4a22'),('dizi','#7a4a22'),('meng','#a03c28'),('jie','#2f8a7c'),('shou','#2f5f8a')): people.CAST[k_].update(cloth='#d29a32',light='#e6b855',belt=b_,tie=b_)
 # ================= 一 · 找一条路 =================
 AW=T(0,.32)
 @tk(0,0,0,.32,'TJ',TJL,[(0,0,R_(3.4,6.2,9.5,.1,8.3,21.8,1500),12),(0,.32,R_(3.0,6.8,10.6,.1,8.9,22.4,1500),11)],every=.16)
@@ -76,7 +77,7 @@ def _(c): # 开场：老头沿着断了的天阶往上冲，一脚踏空
     if u<J1: k=15.2+5.0*u/J1; OLD(c,.0,9.7+.6*k,'xzlg',y=.36*k+.52,rear=True,walk=True,run=1,armR=-1.0,armL=.8)
     else:
         v=u-J1; x=.0+.5*v; y=7.9+4.2*v-6.2*v*v; z=21.9+2.6*min(v,.55); OLD(c,x,z,'xzlg',y=y,rear=v<.42,walk=v>.42,eyes='wide',armR=-2.4 if v>.3 else -1.6,armL=-2.2,rot=.0,snap=1)
-@tk(0,.32,1,1,'TJ',TJL,[(0,.32,R_(1.9,1.35,-1.4,.5,3.0,10,1120),8),(0,.75,R_(1.8,1.35,-1.0,.5,2.7,10,1120),7.6),(1,.10,R_(1.5,1.35,1.0,.6,2.0,8,1180),5.6),(1,1,R_(1.4,1.3,1.4,.6,2.25,8,1180),5.2)])
+@tk(0,.32,1,1,'TJ',TJL,[(0,.32,R_(1.9,1.35,-1.4,.5,3.0,10,1120),8),(0,.75,R_(1.8,1.35,-1.0,.5,2.7,10,1120),7.6),(1,.10,R_(1.5,1.35,1.0,.75,1.8,8,1420),5.6),(1,1,R_(1.4,1.3,1.4,.75,1.95,8,1420),5.2)])
 def _(c):
     s=c.T-AW; L_=.36; f=c.T; up=T(0,.70); X,Z=1.15,6.6
     if s<L_: OLD(c,X,Z,'xzlg',y=9*(1-(s/L_)**2)+.02,eyes='wide',armR=-2.4,armL=-2.2,rot=.9,snap=1)
@@ -87,11 +88,11 @@ def _(c):
     GHO(c,.7,9.0,6.6,.92*c.on(1,.04,.6)*(1-c.on(1,.50,.35)),y=.35)
     c.F(lambda F,J:(0<=s-L_<.8 and [puff(F,J,X,Z-.2,(s-L_)/.8,d,12,1.7,3+i) for i,d in enumerate((-1,1))],[F.dot(*J(-.6+.5*i,max(0.,10.5+.6*i-5*max(0,f-T(1,.74)-.12*i)**2),24)[0],J(0,1,24)[1]*(.22-.03*i),(120,150,165),1.,False) for i in range(4) if f>T(1,.74) and 10.5+.6*i-5*max(0,f-T(1,.74)-.12*i)**2>.1]))
     jolt(c,AW+L_,12)
-@tk(2,0,2,1,'TJ',TJL,[(2,0,R_(.6,1.5,-.8,.1,1.75,8,1200),6.8),(2,1,R_(.5,1.5,-.4,.1,1.75,8,1200),6.4)])
+@tk(2,0,2,1,'TJ',TJL,[(2,0,R_(.6,1.5,-.8,.1,1.6,8,1370),6.8),(2,1,R_(.5,1.5,-.4,.1,1.6,8,1370),6.4)])
 def _(c): # 哪儿有动静往哪儿钻
     f=c.T; a,b,d=T(2,.36),T(2,.62),T(2,.90); x,z,_,w,dr=way(c,(2,.44,1.0,6.4),(2,.60,-2.9,7.0),(2,.70,-2.9,7.0),(2,.99,3.9,6.8)); OLD(c,x,z,'xzlg',walk=w,run=1,flip=T(2,.38)<f<T(2,.67),eyes='closed' if f<T(2,.18) else 'open' if f<a else 'wide',tilt=.12*math.sin(f*10)*has(c,2,.14,.33),armR=-.3 if not w else -.9,armL=.2)
     c.F(lambda F,J:[0<f-t0<.7 and (F.glow(*J(xx,yy,14)[0],J(0,1,14)[1]*2.4,col,1-(f-t0)/.7),burst(F,J,xx,yy,13.5,(f-t0)/.7,1,1.3,4,col)) for t0,xx,yy,col in ((a,-6.2,3.0,CY),(b,5.4,3.3,G_))])
-@tk(3,0,3,1,'CKD',CKD,[(3,0,R_(.7,1.65,-1.6,.1,1.85,8,1300),7),(3,1,R_(.5,1.6,-.9,.1,1.8,8,1300),6.6)],fade=.4)
+@tk(3,0,3,1,'CKD',CKD,[(3,0,R_(.7,1.65,-1.6,.1,1.85,8,1450),7),(3,1,R_(.5,1.6,-.9,.1,1.8,8,1450),6.6)],fade=.4)
 def _(c): # 他也想进，被弹出来
     f=c.T; h=T(3,.40); POR(c); [c.M(n,x*(1-.85*u),4.6+4.6*u,rear=True,walk=True,faceExtra=NF,armR=-.2,L=(1.05,0)) for i,(n,x) in enumerate((('dizi',-1.6),('jie',-2.4),('shou',-1.9))) for u in [(f-T(3,.02)-1.75*i)/3.2] if 0<u<.97]
     if f<h: x,z,_,w,d=way(c,(3,-.02,2.6,5.0),(3,.40,.75,8.75)); OLD(c,x,z,'xzlg',rear=True,walk=w,armR=-.3)
@@ -100,7 +101,7 @@ def _(c): # 他也想进，被弹出来
         if u<1: OLD(c,X,Z,'xzlg',y=Y,rot=5.2*u,eyes='wide',armR=-2.2,armL=-2.,snap=1,contact=0)
         else: OLD(c,X,Z,'xzlg',sit=True,flip=True,eyes='wide' if f<T(3,.62) else 'half',brow=.6,armR=-.4 if f<T(3,.66) else -1.5+.15*math.sin(f*5),eR=-1.2,look=(3,-1),L=(1.05,0))
     c.F(lambda F,J:0<=f-h<.7 and (ring(F,J,.6,8.6,(f-h)/.7,2.6,CY),burst(F,J,.6,1.1,8.6,(f-h)/.6,1,1.9,7,CY),0<f-h-.5<.2 and puff(F,J,2.1,5.6,.4,1,9,1.2))); flash(c,.35*math.exp(-(f-h)*9) if f>=h else 0,(200,245,215)); jolt(c,h,10)
-@tk(4,0,4,1,'GK',DAY,[(4,0,R_(1.5,1.55,1.0,-.1,2.0,9,1220),5.4),(4,.6,R_(1.3,1.55,1.3,-.1,1.95,9,1220),5),(4,1,R_(1.2,1.6,1.3,-.1,2.05,9,1220),6)],fade=.4)
+@tk(4,0,4,1,'GK',DAY,[(4,0,R_(1.5,1.55,1.0,-.1,2.0,9,1360),5.4),(4,.6,R_(1.3,1.55,1.3,-.1,1.95,9,1360),5),(4,1,R_(1.2,1.6,1.3,-.1,2.05,9,1360),6)],fade=.4)
 def _(c): # 把金身往身体里一收，换黄衣裳
     f=c.T; s=T(4,.50); k=c.on(4,.26,T(4,.48)-T(4,.26)); GHO(c,-.35,6.6-.8*k,5.6*(1-.86*k),1. if f<s else 0.,y=-.7+1.2*k)
     x,z,_,w,d=way(c,(4,.66,-.3,5.4),(4,1.02,.05,9.6))
@@ -158,7 +159,7 @@ def _(c): # 神识一探：往下没底
 def _(c):
     f=c.T; CUSH(c); LAO(c,eyes='half',look=(0,4)); HANQ(c,-1.55,4.7,eyes='wide' if f<T(18,.3) else 'half' if f<T(18,.55) else 'wide',sweat=1,mouth='flat' if f<T(18,.7) else 'o',armR=-1.45,eR=-1.7,look=(2,-6) if f<T(18,.7) else (3,0),L=(1.06,0)); card(c,'m_hs.jpg',c.on(18,.28,.35)*(1-c.on(18,.94,.2)),1120,60,680,-3)
 # ================= 五 · 还剩几条缝 =================
-@tk(19,0,20,1,'TJ',TJL,[(19,0,R_(-1.4,1.4,-.8,.0,2.9,10,1150),7.5),(19,1,R_(-1.2,1.4,-.2,.0,2.9,10,1150),7),(20,1,R_(-1.1,1.4,.1,.0,2.85,10,1150),6.8)],fade=.4)
+@tk(19,0,20,1,'TJ',TJL,[(19,0,R_(-1.4,1.4,-.4,-.1,2.55,10,1300),7),(19,1,R_(-1.2,1.4,.3,-.1,2.5,10,1300),6.4),(20,1,R_(-1.1,1.4,.6,-.1,2.45,10,1300),6.1)],fade=.4)
 def _(c):
     f=c.T; g=c.on(19,.42,.8); OLD(c,-.75,6.5,'xzlg',eyes='closed' if f<T(19,.14) else 'wide' if f<T(19,.7) else 'open' if f<T(20) else 'happy',armR=-2.1 if T(19,.4)<f<T(20) else -.4 if f<T(20,.4) else -1.5,eR=-.1,look=(3,-7) if f<T(20) else (4,-2),flip=False,hy=-6*abs(math.sin(f*7))*has(c,19,.18,.36))
     def S_(F,J):
@@ -167,7 +168,7 @@ def _(c):
             if u>0: P=[J(x+r*v*h+.10*math.sin(v*9+i),y+h*v*u,z)[0] for v in np.linspace(-.5,.5,18)]; k=J(x,y,z)[1]; F.glow(*J(x,y,z)[0],k*1.9,CY,.55*u*fl); F.rib(P,k*.42,(190,225,110),.95*u,False,ta=.5,tb=.5); F.rib(P,k*.17,(250,255,235),u,False,ta=.5,tb=.5)
     c.F(S_); a=c.on(20,.05,.3); a>0 and c.post(lambda V:(sheet(V,a,430,400,1390,90),ov(V,figim('hanq',330,eyes='open',mouth='flat',armR=-1.3,handR=yujian),1390+215-253,50+24*(1-a),a)))
 def FENG(c,x,z,**o): c.M('feng',x,z,**dict(dict(eyes='angry',mouth='frown',armR=-.4,armL=.2,flip=True),**({**o,'faceExtra':NF} if o.get('rear') else o)))
-@tk(21,0,22,1,'PK',PKN,[(21,0,R_(.6,1.7,-2.0,-.2,1.7,7,1150),7.5),(21,.95,R_(.3,1.6,-1.2,-.4,1.65,7,1200),6.8),(22,.3,R_(.1,1.55,-.2,-.1,1.55,7,1300),6),(22,1,R_(.0,1.5,.5,-.1,1.45,7,1330),5.4)],fade=.4)
+@tk(21,0,22,1,'PK',PKN,[(21,0,R_(.6,1.7,-2.0,-.2,1.7,7,1280),7.5),(21,.95,R_(.3,1.6,-1.2,-.4,1.65,7,1320),6.8),(22,.3,R_(.1,1.55,-.2,-.1,1.55,7,1400),6),(22,1,R_(.0,1.5,.5,-.1,1.45,7,1420),5.4)],fade=.4)
 def _(c): # 追、打、落在中间
     f=c.T; h=T(22,.17); x,z,_,w,d=way(c,(21,-.05,5.6,8.8),(21,.45,-1.2,7.2),(21,1.,-2.25,6.0)); X,Z,_,W_,_=way(c,(21,.10,6.6,8.6),(21,.95,1.9,6.2),(22,.12,1.75,6.0)); st=f<T(21,.98); HANQ(c,x,z,walk=w and st,run=1,flip=f<T(21,.90),eyes='strain' if st else 'angry' if f<h else 'wide',mouth='teeth' if f<h else 'o' if f<T(22,.5) else 'flat',armR=-.8 if st else -1.4 if f<T(22,.6) else -.3,sweat=1,lean=.12*st)
     FENG(c,X+.25*c.on(22,.18,.2),Z,walk=W_,run=1,eyes='angry' if f<h or f>T(22,.7) else 'wide',mouth='teeth' if f<h else 'o' if f<T(22,.5) else 'frown',armR=-1.5-.8*(math.sin(f*8)>0)*(f<h) if f<T(22,.5) else -.3)
@@ -231,7 +232,7 @@ def _(c):
 def XIE(c,x,z,who,k=1.,**o): c.M(who,x,z,**dict(dict(flip=True,eyes='angry',mouth='teeth',red=1,armR=-1.9,armL=-1.6,eR=-.2,eL=-.2,L=(1.08,0),lean=.14,contact=0),**o))
 BO=T(39,.50)
 def smoke_r(F,J,x,z,t,n=36,s=1.,a=1.,seed=0): # 红雾裹着
-    for i in range(n): r=np.random.RandomState(seed+i); u=(t*r.uniform(.5,1.1)+r.rand())%1; h=r.uniform(0,1.8)*s; p,k=J(x+r.normal(0,.33)*s+.1*math.sin(t*3+i),h*.8+.5*u,z+.05); q=k*r.uniform(.12,.28)*s*math.sin(math.pi*u); [F.dot(*p,q*m,(26,16,120+40*(1-m)),.22*a,False) for m in (1.,.7,.42)]
+    for i in range(n): r=np.random.RandomState(seed+i); u=(t*r.uniform(.5,1.1)+r.rand())%1; h=r.uniform(0,1.8)*s; p,k=J(x+r.normal(0,.33)*s+.1*math.sin(t*3+i),h*.8+.5*u,z+.05); q=k*r.uniform(.12,.28)*s*math.sin(math.pi*u); F.soft(*p,q*1.75,(34,18,128) if i%3 else (60,34,176),.50*a)
 @tk(39,0,41,1,'QJ',QJD,[(39,0,R_(-.1,1.45,1.9,.5,1.28,6.4,1390),4),(39,.36,R_(.1,1.42,2.4,.75,1.25,6.4,1390),3.5),(39,.50,R_(-.1,1.5,1.0,.1,1.5,6.4,1330),5),(40,.3,R_(-.1,1.5,1.5,.2,1.45,6.4,1350),4.5),(41,.1,R_(-.3,1.5,.9,.1,1.45,6.4,1320),5),(41,1,R_(-.4,1.55,.2,.2,1.5,6.4,1280),5.8)],every=.2)
 def _(c): # 笑着的脸，身子炸开
     f=c.T; X,Z=.95,5.75; paral=f<T(41,.05); s=f-BO; bk=c.on(39,.55,.5); hx=-.95-.55*bk; HANQ(c,hx,5.7,eyes='wide' if paral else 'angry',mouth='teeth',brow=1,sweat=1,armR=-1.4 if f<T(39,.6) else -.4 if paral else -1.75,eR=-.1,armL=-.9 if paral else .2,tilt=.05*math.sin(f*60)*paral,lean=-.08*bk if paral else .12)

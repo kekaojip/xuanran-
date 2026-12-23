@@ -2,13 +2,13 @@
 import scene_gukou as gk
 from scene_gukou import *
 import people,world
-people.CAST['xzl']=dict(cloth='#b8994c',light='#d2b56c',belt='#5a4426',hair='#b5ad9b',tie='#8a6a35')
+people.CAST['xzl']=dict(cloth='#cf9a35',light='#e6b85c',belt='#7a4a22',hair='#cfc6b3',tie='#8a6a35')
 people.CAST['xzlz']=dict(cloth='#e0a63c',light='#ffe39a',belt='#b8782a',hair='#fff3cf',tie='#c98a2e')
-BD='#9c937f'
-def beardw(P,O,ink,G,E): # 白眉、白胡子、两撇，边上一圈灰，才跟脸分得开
-    P('M-4 27Q12 34 32 26Q36 46 26 60Q20 72 13 80Q8 68 1 58Q-6 44 -4 27Z','#ece6d6',BD,2.); P('M6 36Q8 52 12 68M15 36Q16 50 14 66M24 34Q24 48 18 60',None,'#b3aa96',1.5)
-    P('M13 15Q4 13 -6 22Q4 24 13 18Q24 24 34 21Q26 13 16 15Z','#ece6d6',BD,1.7)
-    P('M-12 -9Q-4 -16 5 -9Q-3 -8 -12 -9ZM18 -9Q27 -16 36 -8Q27 -8 18 -9Z','#d9d1bd',BD,1.5)
+def beardw(P,O,ink,G,E): # 白眉白胡子：底下一层暗的，上面一层亮的，靠色块分开，不描边
+    P('M-7 27Q12 35 35 25Q40 47 29 62Q21 75 13 85Q5 72 -2 60Q-10 45 -7 27Z','#d9ccb0',None)
+    P('M-4 26Q12 33 32 25Q36 45 26 59Q20 71 13 80Q8 68 1 57Q-6 43 -4 26Z','#fdf8ec',None); P('M3 35Q5 51 11 66Q7 60 1 55Q-4 44 -3 33ZM21 34Q22 48 15 68Q20 62 25 56Q30 45 29 31Z','#efe6d2',None)
+    P('M13 16Q3 14 -9 24Q4 27 13 21Q24 27 37 23Q27 14 16 16Z','#cbb993',None); P('M13 14Q4 12 -7 21.5Q4 24 13 18Q24 24 35 20.5Q26 12 16 14Z','#fffaf0',None)
+    P('M-13 -8Q-4 -17 6 -8.5Q-3 -10 -13 -8ZM17 -8.5Q27 -17 37 -8Q27 -10 17 -8.5Z','#b8a686',None)
 def nopatch(P,O,ink,G,E): P('M-10 -58h10v9h-10Z','#8f7436',ink,1.2); P('M-8 -56l6 5',None,'#e7c9a0',1)
 people.LOOK['xzl']=dict(faceExtra=beardw,front=nopatch); people.LOOK['xzlz']=dict(faceExtra=beardw)
 def br(P,O,ink,G,E): # 竖着拄的扫帚，扫帚头落在地上

@@ -135,7 +135,7 @@ def turn(t,q,lag,d): # 转身：返回 -1~1，lag 比剧本晚多少，d 用多�
 def run(fn,mk,t0,t,S,w,cam):
     if not any(q['fn'] is fn for q in kit.SH): return kit2.run(fn,mk,t0,t,S,w,cam) # 回忆小画面照旧
     if PL.get('k')!=(id(fn),t0): PL.clear(); PL['k']=(id(fn),t0); PL['p']=plan(fn,mk,t0)
-    P=PL['p']; c=mk(C2,tau(t,P['ev'])); fn(c); c.out=wind3.Lx(c.out); wind3.blow(c.w,c.S,c.out,t,cam)
+    P=PL['p']; c=mk(C2,tau(t,P['ev'])); fn(c); __import__('real').mood(c); c.out=wind3.Lx(c.out); wind3.blow(c.w,c.S,c.out,t,cam)
     for who,m,x,z,o in c.ms:
         i=(t-t0)/DT; q=next((q for q in P.get((who,m),()) if q['a']-1<=i<=q['a']+q['n']),None)
         assert q is not None,(who,m,t); draw2(c,who,x,z,o,q,i-q['a'],t,m)

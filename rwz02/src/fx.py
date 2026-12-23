@@ -17,6 +17,10 @@ class Fx: # 亮的往上加，墨和尘土照常盖
         if len(C)<3: return
         D=np.gradient(C,axis=0); D/=np.linalg.norm(D,axis=1)[:,None]+1e-6; u=np.linspace(0,1,len(C)); W=w*np.minimum(1,u/max(ta,1e-3))**.8*np.minimum(1,(1-u)/max(tb,1e-3))**.7; N=np.stack([-D[:,1],D[:,0]],1)*W[:,None]/2; s.poly(np.vstack([C+N,(C-N)[::-1]]),c,a,add)
     def dot(s,x,y,q,c,a,add=True): s.poly([(x+q*math.cos(t),y+q*math.sin(t)) for t in np.linspace(0,6.28,14)],c,a,add)
+    def soft(s,x,y,q,c,a): # 一团软雾：边上化开，盖住后面
+        x/=2;y/=2;q/=2; X0,X1=int(max(0,x-q)),int(min(HW,x+q)); Y0,Y1=int(max(0,y-q)),int(min(HH_,y+q))
+        if X1<=X0 or Y1<=Y0 or a<=.01: return
+        yy,xx=np.mgrid[Y0:Y1,X0:X1].astype(np.float32); m=np.clip(1-((xx-x)**2+(yy-y)**2)/q/q,0,1)**1.7*a; N=s.N[Y0:Y1,X0:X1];M=s.M[Y0:Y1,X0:X1]; N[:]=N*(1-m[...,None])+m[...,None]*np.array(c,np.float32); M[:]=M*(1-m)+m
     def glow(s,x,y,q,c,a): # 软光
         x/=2;y/=2;q/=2; X0,X1=int(max(0,x-q)),int(min(HW,x+q)); Y0,Y1=int(max(0,y-q)),int(min(HH_,y+q))
         if X1<=X0 or Y1<=Y0 or a<=.01: return

@@ -79,34 +79,56 @@ def peaks(b,seed=2,y=-16.,n1=7,far=1):
     r=R_(seed);X=[]
     for i in range(400):
         z=r.uniform(26,150);x=r.uniform(-.95,.95)*(z+4);w=r.uniform(2.0,4.6)*(1+z*.011)
-        if any(math.hypot(x-a,(z-c)*.8)<(w+d)*1.15 for a,c,d in X) or (abs(x)<5+z*.05 and z<62) or (z<44 and w<3.0): continue
-        X.append((x,z,w));b.put(M(('pk',i%5),lambda i=i:peak(i%5+3),44),(x,y,z),r.uniform(0,6),w,sy=w*r.uniform(.95,1.75)*(1.10 if z>60 else .9))
-        if len(X)>=46: break
+        if any(math.hypot(x-a,(z-c)*.8)<(w+d)*1.15 for a,c,d in X) or (abs(x)<5+z*.05 and z<62) or (z<52) or (abs(x)<z*.30 and z<120): continue
+        X.append((x,z,w));b.put(M(('pk',i%5),lambda i=i:peak(i%5+3),44),(x,y,z),r.uniform(0,6),w,sy=w*r.uniform(.75,1.15)*(1.25 if r.random()<.22 else .95))
+        if len(X)>=(26 if far==1 else 14): break
+def roofm(n=8,r=1.,h=.62,up=.16): # 翘角的攒尖顶
+    a=np.linspace(0,2*np.pi,160,endpoint=False);u=np.linspace(0,1,24)[:,None];sq=1/np.cos(((a+math.pi/n)%(2*math.pi/n))-math.pi/n);R=(1-u)**1.0*r*(.62*sq*.98+.38);cor=np.abs(np.cos(a*n/2))**10;y=h*u**1.7+up*cor*(1-u)**3;V=np.stack([R*np.sin(a),y+0*a,R*np.cos(a)],-1).reshape(-1,3);return part(V,gridT(24,160,True),(1,1,1))
+def pav(b,x,y,z,s,tiers=1,yaw=0.): # 亭子、楼阁：台基、柱子、一层层翘角顶
+    RD=H('#a8412c');TL=H('#3f7f78')
+    b.put(M('pvb',lambda:cylm(1.18,1.18,.22,8),41),(x,y,z),yaw+.39,s,tint=H('#d9c9a4'));Y=y+.22*s;k=1.
+    for i in range(tiers):
+        for a in range(8): b.put(M('pvc',lambda:cylm(.055,.055,1.,14),50),(x+math.sin(a*.7854+yaw)*.86*s*k,Y,z+math.cos(a*.7854+yaw)*.86*s*k),0,s*k,tint=RD)
+        b.put(M('pvw',lambda:cylm(.62,.62,1.,8),50),(x,Y,z),yaw+.39,s*k,tint=np.array(H('#e8c98a'))*.9 if tiers>1 else (.02,.02,.02),sy=s*k*(1. if tiers>1 else .02));b.put(M('pvr',lambda:roofm(),55),(x,Y+.96*s*k,z),yaw,1.42*s*k,tint=TL);Y+=1.42*s*k;k*=.76
+    b.put(M('pvt',lambda:sph(14,20,sc=(1,1.5,1)),53),(x,Y+.18*s*k+.35*s*k,z),0,.12*s,tint=H('#e0a83c'))
+def isle_(b,x,y,z,s,seed,kind=1): # 悬空的仙山：底下倒垂的石头，顶上草坡、松树、楼阁、一道瀑布
+    r=R_(900+seed);b.put(M(('pk',seed%5),lambda:peak(seed%5+3),44),(x,y,z),seed*1.3,s,sy=-s*.30);b.put(M(('pk',(seed+2)%5),lambda:peak((seed+2)%5+3),44),(x+s*.55,y-.02*s,z+.2*s),seed*2.,s*.62,sy=-s*.17)
+    b.put(M(('icap',seed%3),lambda:sph(40,60,.10,seed,(1.18,.16,1.18)),56),(x,y,z),seed,s);b.put(M(('icap2',seed%3),lambda:sph(30,50,.16,seed+3,(1.,.42,.9)),56),(x-.42*s,y,z+.3*s),0,s*.55)
+    if kind==2: pav(b,x+.05*s,y+.14*s,z-.05*s,s*.30,3);pav(b,x-.62*s,y+.16*s,z-.25*s,s*.15,2);pav(b,x+.68*s,y+.12*s,z-.25*s,s*.16,2);pav(b,x+.35*s,y+.10*s,z-.72*s,s*.10,1);pav(b,x-.28*s,y+.10*s,z-.75*s,s*.10,1)
+    else: pav(b,x+.18*s,y+.13*s,z-.25*s,s*.17,1+seed%2)
+    for i in range(6 if kind==2 else 4): a=r.uniform(0,6.28);d=r.uniform(.6,.98);pine(b,x+math.sin(a)*d*s,z+math.cos(a)*d*s*.9-.1*s,s*r.uniform(.045,.07),i,y+.07*s)
 # ---------- 场景 ----------
 PR,PZC=7.4,6.4
 def top_(b,kind): # 山顶石坪
     ph=np.random.RandomState(17).uniform(0,6.28,4);wob=lambda a:1+.06*np.sin(2*a+ph[0])+.05*np.sin(3*a+ph[1])+.03*np.sin(7*a+ph[2])
-    a=np.linspace(0,2*np.pi,160,endpoint=False);r=np.linspace(0,1,40)[:,None];V=np.stack([r*PR*1.15*wob(a)*np.sin(a),-.05*r**8*np.ones_like(a),PZC+r*PR*wob(a)*np.cos(a)],-1);b.put(M('ptop',lambda:part(V.reshape(-1,3),gridT(40,160,True),(1,1,1),N=np.tile([0,1.,0],(6400,1))),40),tint=H('#948d79'))
+    a=np.linspace(0,2*np.pi,160,endpoint=False);r=np.linspace(0,1,40)[:,None];V=np.stack([r*PR*1.15*wob(a)*np.sin(a),-.05*r**8*np.ones_like(a),PZC+r*PR*wob(a)*np.cos(a)],-1);b.put(M('ptop',lambda:part(V.reshape(-1,3),gridT(40,160,True),(1,1,1),N=np.tile([0,1.,0],(6400,1))),40),tint=(.488,.488,.488))
     y=np.linspace(0,1,60)[:,None];A=np.broadcast_to(a,(60,160));cs=np.stack([np.cos(A)*3,np.sin(A)*3,np.broadcast_to(y,A.shape)*4],-1);n=noise3(cs.reshape(-1,3),5,5).reshape(A.shape);k=1+.12*y+.09*n*np.minimum(1,y*6);W=np.stack([k*PR*1.15*wob(a)*np.sin(a),-.05-14*y*np.ones_like(a),PZC+k*PR*wob(a)*np.cos(a)],-1);b.put(M('pside',lambda:part(W.reshape(-1,3),gridT(60,160,True)[:,[0,2,1]],(1,1,1)),44))
     for i,(x,z,s) in enumerate(((-5.4,6.8,.45),(5.6,7.4,.42),(4.2,11.2,.38),(-6.4,4.2,.5),(6.6,4.6,.36),(-3.6,12.2,.34),(-5.9,7.5,.22),(5.1,6.9,.18))): b.put(M(('rk',i%6),lambda i=i:rockm(i%6),41),(x,s*.25,z),i*1.7,s,tint=H('#8f8b7c'))
-    tufts(b,520,8,lambda x,z:.5<(x/8)**2+((z-PZC)/7)**2<.96 or ((x/8)**2+((z-PZC)/7)**2<.5 and R_(int(x*1e4)%99999).random()<.10 and abs(x)>1.7))
+    tufts(b,300,8,lambda x,z:.5<(x/8)**2+((z-PZC)/7)**2<.96 or ((x/8)**2+((z-PZC)/7)**2<.5 and R_(int(x*1e4)%99999).random()<.10 and abs(x)>1.7))
 def pk(kind):
     b=B();top_(b,kind);peaks(b)
+    if kind=='stairs': isle_(b,3.5,33,92,11.,1,2);isle_(b,-30,14,78,5.,2);isle_(b,37,18,96,6.5,3);isle_(b,-52,30,150,9.,4)
+    if kind=='plain': isle_(b,-25,17,84,7.,3);isle_(b,24,13,74,5.,1);isle_(b,6,25,130,10.,2,2)
+    if kind=='table': isle_(b,16,24,96,9.,2,2);isle_(b,-26,15,80,5.5,1);isle_(b,48,16,100,6.,4)
+    q_=R_(21)
+    for i in range(240): # 碎石
+        x,z=q_.uniform(-8,8),q_.uniform(-.5,13);sz=q_.uniform(.012,.05)*(1 if q_.random()<.9 else 2.6)
+        if (x/8.3)**2+((z-PZC)/7.2)**2<.95 and not(abs(x)<2.6 and 8.6<z<11): b.put(M(('rk',i%6),lambda i=i:rockm(i%6),41),(x,sz*.12,z),q_.uniform(0,6),sz,tint=np.array(H('#c49a6c'))*q_.uniform(.7,1.1))
     if kind in ('stairs','table'):
         pine(b,-6.6,8.8,.85,0);pine(b,6.9,9.4,.9,1,flip=-1)
         if kind=='table': pine(b,-4.7,12.4,.72,2)
         else: maple(b,-7.7,5.2,.62,1);maple(b,7.8,5.0,.62,0)
-    st='#b3a88d'
+    st='#c9ab7e'
     if kind=='stairs':
         q=np.random.RandomState(17);q.uniform(0,6.28,4)
         for k in range(24):
             if k==21: continue
             j=q.normal(0,.05)*(k>16);x0,x1=-1.7+(.5*q.rand() if k>18 else 0),1.7-(.9*q.rand() if k>18 else 0);xs=np.linspace(x0+j,x1+j,4)+np.r_[0,q.uniform(-.2,.2,2),0]
             for i in range(3): box(b,xs[i]+.006,xs[i+1]-.006,.36*k-.02,.36*k+.36,9.4+.60*k,10.10+.60*k,41,np.array(H(st))*q.uniform(.82,1.12),.028)
-        for k in range(20): box(b,-1.45,1.45,.36*k-1.4 if k>3 else -.1,.36*k+.02,9.5+.60*k,10.0+.60*k,41,'#a89d86',.02)
+        for k in range(20): box(b,-1.45,1.45,.36*k-1.4 if k>3 else -.1,.36*k+.02,9.5+.60*k,10.0+.60*k,41,'#b59a72',.02)
         for x,y,z,s in ((-1.0,9.4,24.6,.7),(.9,10.1,25.6,.55),(-.3,11.3,27.2,.6),(1.6,12.2,29,.4),(-1.5,13.4,31,.45),(.4,15.,34,.4)): b.put(M(('fl',s),lambda s=s:boxm(2*s,.34,.7,.03),41),(x,y+.15,z+.3),q.uniform(-.2,.2),1.,(q.uniform(-.08,.08),q.uniform(-.1,.1)),H(st)); b.put(M(('rk',int(s*10)%6),lambda s=s:rockm(int(s*10)%6),41),(x+.05,y-.12,z+.3),1.,s*.62,tint=H('#8f8570'),sy=s*.55)
-        for x in (-2.15,2.15): box(b,x-.25,x+.25,0,1.7,9.0,9.5,41,'#b9ae95',.03);box(b,x-.34,x+.34,1.7,1.9,8.9,9.6,41,st,.03)
-    if kind=='table': cyl(b,2.7,8.4,.62,.50,.60,41,st);cyl(b,2.7,8.4,.30,0,.52,41,'#a89d86',.22)
+        for x in (-2.15,2.15): box(b,x-.25,x+.25,0,1.7,9.0,9.5,41,'#c4a77c',.03);box(b,x-.34,x+.34,1.7,1.9,8.9,9.6,41,st,.03)
+    if kind=='table': cyl(b,2.7,8.4,.62,.50,.60,41,st);cyl(b,2.7,8.4,.30,0,.52,41,'#b59a72',.22)
     if kind=='sea': b.L=[l for l in b.L if l[0] not in [_m.get(('pk',i)) for i in range(5)]];b.put(M('sea',lambda:plane(-900,900,-900,900),54),(0,-1.9,0));[b.put(M(('pk',i%5),lambda i=i:peak(i%5+3),44),(x,-12,z),i,w,sy=w*k) for i,(x,z,w,k) in enumerate(((-70,120,9,.75),(-52,135,6,.6),(88,150,11,.7),(140,170,8,.9),(-150,200,16,.6)))]
     return b
 def red(cave):
@@ -131,7 +153,7 @@ def tiles(b,x0,x1,yf,z0,z1,col='#6f7f7c',n=None): # 一垄一垄的瓦：yf(u) �
     for i in range(n+1): b.put(m1,(x0+i*w,P[0,1],z0),tint=H(col));b.put(M('dang',lambda:sph(10,16,sc=(1,1,.4)),55),(x0+i*w,P[0,1],z0-.01*np.sign(z1-z0)),0,.075,tint=np.array(H(col))*1.1)
     V=np.array([[x,P[j,1]-.035,P[j,2]] for j in range(26) for x in (x0,x1)],float);b.put(M(key+(2,x0,x1),lambda:part(V,gridT(26,2),(1,1,1)),55),tint=np.array(H(col))*.7)
 def gate():
-    b=B();b.put(M('gr',lambda:plane(-300,300,-40,400),56),(0,-.012,0));b.put(M('path',lambda:plane(-1.75,1.75,-6,40),40),(0,.004,0),tint=H('#b3ac98'));G=13.;EL=.48;peaks(b,5,-10)
+    b=B();b.put(M('gr',lambda:plane(-300,300,-40,400),56),(0,-.012,0));b.put(M('path',lambda:(lambda m:(m[0],m[1],m[2]*[1,1,1,.4],m[3]))(plane(-1.75,1.75,-6,40)),40),(0,.004,0),tint=(.488,.488,.488));G=13.;EL=.48;peaks(b,5,-10);isle_(b,-27,20,74,7.,1,2);isle_(b,30,24,92,6.5,3);isle_(b,2,14,120,6.,2)
     for s in (-1,1):
         for z in np.arange(-5,10.4,.95): box(b,s*1.80-.1,s*1.80+.1,-.05,.07,z,z+.9,41,'#aca48e',.02)
     for i in range(3): box(b,-4.2-.3*(2-i),4.2+.3*(2-i),.16*i-.1,.16*i+.16,G-2.4+.32*i,G+2.4-.32*i,41,'#b7ae98',.02)
@@ -177,6 +199,7 @@ def lattice(b,x0,x1,y0,y1,z,frame,glow,k): # 窗棂和后面透光的窗纸
     for i in range(nx+1): x=x0+(x1-x0)*i/nx;t=.028 if i%(nx//3 or 1)==0 else .009;box(b,x-t,x+t,y0,y1,z-.03,z+.02,42,frame,.003)
     for i in range(ny+1): y=y0+(y1-y0)*i/ny;t=.028 if i in (0,ny) else .009;box(b,x0,x1,y-t,y+t,z-.03,z+.02,42,frame,.003)
 CX,CH,CZ=4.6,3.5,7.4
+cur_fl=[]
 def books(b,seed,x0,x1,y,z,face): # 一格书：竖着的册子、卷轴、玉简。face 'z' 朝镜头，否则顺着 z 摆
     r=R_(seed);x=x0;cs=('#4f7387','#9a7440','#84402f','#4d6b4a','#8d8a7a','#5a4a6a')
     while x<x1-.05:
@@ -214,7 +237,7 @@ def lib_(night):
     tabl(b,1.95,5.1,1.25,.62,.42);lampm(b,2.35,.42,4.95);box(b,1.55,1.85,.42,.45,4.8,5.02,57,'#d9cba4',.004,.2);box(b,1.72,1.98,.45,.475,4.86,5.06,57,'#4f7387',.004,-.1);b.put(M('cu',lambda:cylm(0,0,0,48,[(.001,0),(.42,0),(.47,.035),(.47,.075),(.42,.11),(.001,.12)],False),57),(.55 if not night else 1.0,0,4.97 if not night else 4.52),tint=H('#a8874e'));return b
 LX3=(-1.55,0.,1.55);LZ3=5.2
 def lamps_():
-    b=B();b.put(M('dgf',lambda:plane(-5,5,-4,7.2),40),tint=H('#8c8474'));r=R_(4)
+    b=B();b.put(M('dgf',lambda:(lambda m:(m[0],m[1],m[2]*[1,1,1,.4],m[3]))(plane(-5,5,-4,7.2)),40),tint=(.40,.40,.42));r=R_(4)
     def wall_(f,L0,L1):
         y=-.05
         while y<3.9:
@@ -255,15 +278,15 @@ def E(sun=(.6,.5,-.45),sc=(3.,2.7,2.2),zen='#4f86ad',mid='#8fb6c9',hor='#d9e2dc'
     k=lambda c:np.array(H(c))*sk;v=np.concatenate([np.array(sun,float),sc,k(zen),k(mid),k(hor),k(glow),k(fog)]);return np.r_[v,[srad,fogd,ctop,cden,star,cl,0,gk,expo,amb]].astype(F),np.array(lamps,F).reshape(-1,7)
 FIRE=lambda x,y,z,k,r=.12:(x,y,z,1.0*k,.56*k,.25*k,r)
 LITS=dict(
- TJ=E((.55,.42,-.60),(3.3,2.75,2.0),'#5f86b4','#a9c0d0','#f3dcc0','#ffd9a0','#efe3d6',fogd=.0052,ctop=-3.2,cden=1.,expo=.78,sk=1.15,gk=.7),
- PK=E((.62,.62,-.45),(3.2,2.95,2.5),'#4d8bb2','#93bccb','#e0e9e2','#fff0cc','#e4ebe6',fogd=.0062,ctop=-3.0,cden=1.,expo=.74,sk=1.1),
- QJ=E((-.66,.36,-.52),(3.5,2.45,1.5),'#6a7fae','#b9b4c0','#f4caa0','#ffc27c','#eccfb8',fogd=.0056,ctop=-3.2,cden=1.,expo=.80,sk=1.05,gk=.9),
+ TJ=E((.80,.50,-.42),(4.3,3.65,2.75),'#3f78b0','#7fb0d2','#c9dbe0','#fff0cf','#d5e0e2',fogd=.0026,ctop=-3.6,cden=1.,expo=.96,sk=.92,gk=.45,cl=1.),
+ PK=E((.80,.50,-.40),(4.2,3.65,2.85),'#3a77b0','#78aed3','#c6dbe3','#fff1d4','#d3e0e4',fogd=.0026,ctop=-3.4,cden=1.,expo=.96,sk=.92,gk=.4,cl=1.),
+ QJ=E((-.80,.38,-.42),(4.5,3.3,2.1),'#4a76ab','#93aecb','#ecd3b2','#ffd290','#e6d2bd',fogd=.0028,ctop=-3.6,cden=1.,expo=.98,sk=.86,gk=.8,cl=1.),
  QJN=E((-.80,.12,.35),(1.1,.50,.24),'#28365f','#6f6590','#e08a5c','#ff9a50','#a88296',fogd=.006,ctop=-3.2,cden=1.,expo=1.12,sk=.62,gk=1.1,cl=1.,lamps=[FIRE(.5,.75,5.45,3.4,.2)]),
  TJN=E((.5,.6,-.45),(.42,.52,.72),'#0f1c38','#2c4468','#6f8bab','#b9cfe6','#5d7896',fogd=.006,ctop=-3.2,cden=1.,star=1.,expo=1.35,sk=.55,cl=.6),
  SEA=E((-.4,.55,-.5),(.16,.22,.34),'#0a1530','#1c3354','#4b6d8c','#8fb0cc','#3a5672',fogd=.004,star=1.,expo=1.45,sk=.42,cl=.7,lamps=[(0,1.9,9.35,2.2,9.5,6.8,.8)]),
- HSN=E((-.75,.13,.50),(1.7,.72,.30),'#4a4f7c','#b0808a','#f0a566','#ffb05c','#c98a6a',fogd=.0075,expo=1.12,sk=.72,gk=1.2,cl=.9,lamps=[FIRE(-2.55,.55,6.4,5.2,.2)]),
- CKD=E((-.58,.50,-.55),(3.3,2.6,1.85),'#7f9fb8','#c3c7bc','#f0d3a4','#ffe2a8','#e3c49c',fogd=.0062,expo=.82,sk=1.05,lamps=[(0,1.9,9.0,1.0,4.4,3.0,.8)]),
- DAY=E((-.62,.60,-.42),(3.3,3.05,2.6),'#5590b4','#a3c3c9','#e9e8d8','#fff0cc','#e6e7da',fogd=.0056,expo=.76,sk=1.1),
+ HSN=E((-.80,.20,.12),(3.0,1.35,.60),'#41508a','#9a80a0','#f2a868','#ffb868','#c4866c',fogd=.0032,expo=1.10,sk=.62,gk=1.1,cl=1.,lamps=[FIRE(-2.55,.55,6.35,7.5,.2)]),
+ CKD=E((-.78,.48,-.45),(4.4,3.55,2.5),'#3f78b0','#86b3d0','#e2d6bb','#ffe6b4','#dfcfb2',fogd=.0034,expo=.94,sk=.88,cl=1.,lamps=[(0,1.9,9.0,1.0,4.4,3.0,.8)]),
+ DAY=E((-.78,.52,-.42),(4.3,3.75,2.9),'#3a77b0','#78aed3','#cfe0e2','#fff1d4','#d8e2e0',fogd=.0026,expo=.94,sk=.92,cl=1.),
  CJL=E((0,1,0),(0,0,0),'#9fb8b8','#9fb8b8','#b8c4bc','#ffffff','#000000',fogd=0.,cl=0,gk=0,expo=1.15,sk=1.5,lamps=[FIRE(2.35,.62,4.93,.5,.03),(-1.3,1.9,6.75,3.2,3.9,3.5,.35),(0,1.9,6.75,3.2,3.9,3.5,.35),(1.3,1.9,6.75,3.2,3.9,3.5,.35),(-.5,2.9,-.8,5.5,5.2,4.6,.8)]),
  CJN=E((0,1,0),(0,0,0),'#3a4a58','#3a4a58','#4a5560','#ffffff','#000000',fogd=0.,cl=0,gk=0,expo=1.35,sk=.55,lamps=[FIRE(2.35,.62,4.93,.8,.03),FIRE(-.05,2.0,5.9,3.2,.5),(-.4,2.8,-.5,3.2,2.7,2.2,.6)]),
  KZL=E((0,1,0),(0,0,0),'#8a7a70','#8a7a70','#a08a78','#ffffff','#000000',fogd=0.,cl=0,gk=0,expo=1.2,sk=1.0,lamps=[FIRE(-1.1,1.9,5.45,2.6,.2),FIRE(3.05,2.0,4.1,2.6,.2),(.0,2.9,-.4,7.0,5.4,4.0,.7)]),
@@ -274,7 +297,7 @@ def use(k):
     if k not in _sc: t=time.time();_sc[k]=SC[k]();print('搭',k,len(_sc[k].L),'%.0fs'%(time.time()-t),flush=True)
     A=_sc[k].L;m=np.array([l[0] for l in A],np.int32);M_=np.ascontiguousarray(np.array([l[1] for l in A],F).reshape(-1));t=np.ascontiguousarray(np.array([l[2] for l in A],F));lib.set_inst(len(A),ip(m),fp(M_),fp(t));cur[0]=k
 def tone(c): # 电影感的压高光，保住颜色
-    c=np.maximum(c,0);x=c*.82;y=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return np.clip(y,0,1)**(1/2.2)
+    c=np.maximum(c,0);l=(c@np.array([.3,.59,.11],F))[...,None];c=np.maximum(l+(c-l)*1.10,0);y=1-np.exp(-c*1.18);y=np.clip(y/.96,0,1)**(1/2.2);return np.clip(y+(y*y*(3-2*y)-y)*.20,0,1)
 def render(k,lit,cam,W,Hh,T=0.,spp=24,its=5,lampk=None):
     use(k);e,l=LITS[lit];l=l.copy()
     if lampk is not None: l[:len(lampk),3:6]*=np.array(lampk,F)[:,None]

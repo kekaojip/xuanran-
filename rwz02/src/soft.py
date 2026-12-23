@@ -67,11 +67,11 @@ def relight(q,head,u,Ld,amb,sun,rim): # 平面小人鼓起来，吃场景里的�
     def bump(m,R):d=cv2.distanceTransform((m>.5).astype(np.uint8),cv2.DIST_L2,5)/us;d=np.minimum(d/R,1);return cv2.GaussianBlur((np.sqrt(1-(1-d)**2)*R).astype(F),(0,0),2.2*us)
     H=bump(al,44)*.75+bump(np.clip(al,0,1),12)*.55;gx=cv2.Sobel(H,cv2.CV_32F,1,0,ksize=3)/8*us;gy=cv2.Sobel(H,cv2.CV_32F,0,1,ksize=3)/8*us;n=np.stack([-gx,gy,np.full_like(gx,.85)],-1)
     cx,cy,R=[v*s for v in head];yy,xx=np.mgrid[0:al.shape[0],0:al.shape[1]].astype(F);a_,b_=(xx-cx)/(R*1.05),(cy-yy)/(R*1.05);d2=a_*a_+b_*b_;m=cv2.GaussianBlur((d2<.97).astype(F),(0,0),1.5*us)[...,None];n/=np.linalg.norm(n,axis=2,keepdims=True);n=n*(1-m)+np.stack([a_,b_,np.sqrt(np.clip(1-d2,.02,1))],-1)*m;n/=np.linalg.norm(n,axis=2,keepdims=True)
-    L=np.array(Ld,F);L/=np.linalg.norm(L);t=sm(-.12,.85,n@L)[...,None];up=(n[...,1]*.5+.5)[...,None];li=np.array(amb,F)*(.80+.24*up)+np.array(sun,F)*t+np.array(rim,F)*(np.clip(1-n[...,2:3],0,1)**2.2*np.clip(.35+n@L,0,1)[...,None])
-    li=cv2.resize(li.astype(F),(w,h),interpolation=cv2.INTER_LINEAR);y=np.arange(h,dtype=F)[:,None,None]/h;li=li*(1-.14*sm(.62,.86,y));al=q[...,3:]
+    L=np.array(Ld,F);L/=np.linalg.norm(L);t=sm(-.02,.80,n@L)[...,None];up=(n[...,1]*.5+.5)[...,None];li=np.array(amb,F)*(.80+.24*up)+np.array(sun,F)*t+np.array(rim,F)*(np.clip(1-n[...,2:3],0,1)**2.2*np.clip(.35+n@L,0,1)[...,None])
+    li=cv2.resize(li.astype(F),(w,h),interpolation=cv2.INTER_LINEAR);y=np.arange(h,dtype=F)[:,None,None]/h;li=li*(1-.13*sm(.62,.86,y));al=q[...,3:];cy_,R_=head[1],head[2];Y_=np.arange(h,dtype=F)[:,None];X_=np.arange(w,dtype=F)[None];nk=np.clip(1-((X_-head[0])/(R_*1.05))**2,0,1)*sm(cy_+R_*.72,cy_+R_*.98,Y_)*(1-sm(cy_+R_*1.02,cy_+R_*1.55,Y_));li=li*(1-.30*nk[...,None]*(1-.85*(q[...,:3].min(2)>.70*np.maximum(al[...,0],1e-3))[...,None]))
     global GRN
     if GRN is None:r=np.random.default_rng(3);GRN=cv2.GaussianBlur(r.normal(0,1,(1600,1600)).astype(F),(0,0),1.0)*2.+cv2.resize(cv2.GaussianBlur(r.normal(0,1,(200,200)).astype(F),(0,0),1.6),(1600,1600),interpolation=cv2.INTER_CUBIC)*2.2
-    wh=(q[...,:3].min(2)>.80*q[...,3]).astype(F);g=1+GRN[:h,:w]*.030*(1-.8*wh);c=q[...,:3]*li*g[...,None]
+    wh=(q[...,:3].min(2)>.80*q[...,3]).astype(F);g=1+GRN[:h,:w]*.013*(1-.95*wh);c=q[...,:3]*li*g[...,None]
     return np.dstack([np.minimum(np.maximum(c,0),al),al])
 GRN=None
 def image(who,o,psi,pitch,sq,bend,light,sc=2.0):

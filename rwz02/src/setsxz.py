@@ -3,9 +3,9 @@
 import sys
 from sets6 import *
 import xzl,people,world
-C['xzl2']=dict(cloth='#76808a',light='#9aa5ab',belt='#4a4038',hair='#b0a99a',tie='#5d6a72')   # 天符门低阶老弟子，灰袍
-C['hanq']=dict(cloth='#3c7a70',light='#6fae9e',belt='#2a4440',hair='#2b2f33',tie='#2f6a60')   # 元婴韩立，青袍
-C['huang']=dict(cloth='#c4a552',light='#dcc27a',belt='#7a5a34',hair='#8a6a3c',tie='#7a5a34')  # 跟着老头的愣小子
+C['xzl2']=dict(cloth='#7488a0',light='#93a8bd',belt='#9a5a34',hair='#cdc4b1',tie='#9a5a34')   # 天符门低阶老弟子，灰袍
+C['hanq']=dict(cloth='#1f8f7c',light='#4fb596',belt='#c98a34',hair='#2b2f33',tie='#2f6a60')   # 元婴韩立，青袍
+C['huang']=dict(cloth='#cf9a35',light='#e6b85c',belt='#8a4a28',hair='#8a6a3c',tie='#7a5a34')  # 跟着老头的愣小子
 K['xzl2']=dict(faceExtra=xzl.beardw); K['hanq']=dict(beltItems=people.pouches(2))
 RK=['#b8764c','#a9653f','#c78a5c','#9c5c3c','#cf9a6a']; RL='#4a2a20'
 R8=np.random.RandomState
