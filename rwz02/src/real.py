@@ -87,21 +87,23 @@ def cloud(c,x,y,z,w,k,op): c.w.bill(_tc(k%4,cur['lit']),x,z,w,w*200/560,c.cam,y=
 def mood(c):
     S,L_,t=cur['set'],cur['lit'],c.T;fx=[]
     wrap=lambda a,s,lo,hi:lo+((a+s*t)%(hi-lo))
+    def yun(a,s,lo,hi,y,z,w,k,op): # 飘到头就淡掉，再从另一头淡出来
+        x=wrap(a,s,lo,hi);cloud(c,x,y,z,w,k,op*min(1,(x-lo)/((hi-lo)*.09),(hi-x)/((hi-lo)*.09)))
     if S in('TJ','PK','QJ','HAI'):
         A=1. if S!='HAI' else .55
         for i in range(9): # 山崖边上翻过来的云
-            z=12.6+1.3*(i%4)+.3*i;x=wrap(i*4.3,.28+.05*(i%3),-17,19);cloud(c,x,-.62+.22*math.sin(t*.35+i*2),z,8.5+1.2*(i%3),i,.80*A)
+            z=12.6+1.3*(i%4)+.3*i;yun(i*4.3,.28+.05*(i%3),-17,19,-.62+.22*math.sin(t*.35+i*2),z,8.5+1.2*(i%3),i,.80*A)
         for i in range(5): # 贴着石坪淌的薄雾
             x=wrap(i*4.7+2,.42,-11,12);cloud(c,x,.02+.10*math.sin(t*.4+i),9.2+.65*i,5.4,i+1,.42*A*min(1,(11-abs(x))/3))
-        for i in range(4): cloud(c,wrap(i*17,.55,-42,42),8+5*i+1.*math.sin(i),52+9*i,17+3*i  ,i,.86*A) # 半空的云带
+        for i in range(4): yun(i*17,.55,-42,42,8+5*i+1.*math.sin(i),52+9*i,17+3*i  ,i,.86*A) # 半空的云带
     if S=='GK':
-        for i in range(5): x=wrap(i*7+1,.35,-16,17);cloud(c,x,.25,16.2+1.1*i,8.,i,.62)
-        for i in range(3): cloud(c,wrap(i*23+4,.5,-38,38),10+5*i,50+9*i,17,i,.8)
+        for i in range(5): yun(i*7+1,.35,-16,17,.25,16.2+1.1*i,8.,i,.62)
+        for i in range(3): yun(i*23+4,.5,-38,38,10+5*i,50+9*i,17,i,.8)
     if S in('CKD','HSH'):
-        for i in range(5): x=wrap(i*5.1,.40,-13,13);cloud(c,x,.05+.05*math.sin(t*.4+i),10.4+.8*i if S=='CKD' else 9.8+1.1*i,6.6,i,.50 if S=='CKD' else .38)
+        for i in range(5): yun(i*5.1,.40,-13,13,.05+.05*math.sin(t*.4+i),10.4+.8*i if S=='CKD' else 9.8+1.1*i,6.6,i,.50 if S=='CKD' else .38)
     if S in('TJ','PK','QJ','GK') and L_ not in('QJN','TJN'): # 仙鹤一队
         for i in range(4):
-            u=((t*.034+dict(TJ=.10,PK=.35,QJ=.05,GK=.25)[S])%1);x=-34+72*u-2.6*i;y=9.5+3.*u+.9*(i%2)+.5*math.sin(t*.6+i);z=36+1.6*i;k=int(t*7.5+i*2.3)%8;c.w.bill(_tx(f'he{k}',lambda:_crane(k)),x,z,3.4,2.62,c.cam,y=y,fl=36,L=(1,0),out=c.out,op=.96,key=.1)
+            u=((t*.034+dict(TJ=.10,PK=.35,QJ=.05,GK=.25)[S])%1);x=-34+72*u-2.6*i;y=9.5+3.*u+.9*(i%2)+.5*math.sin(t*.6+i);z=36+1.6*i;k=int(t*7.5+i*2.3)%8;c.w.bill(_tx(f'he{k}',lambda:_crane(k)),x,z,3.4,2.62,c.cam,y=y,fl=36,L=(1,0),out=c.out,op=.96*min(1,u*14,(1-u)*14),key=.1)
     for x,y,z,s_ in FALLS.get(S,[]):
         k=int(t*14)%24;h_=s_*2.5;tc=np.array(list(TINT[L_])+[1.]);c.w.bill(_tx(f'pubu{k}{L_}',lambda:np.ascontiguousarray((_fall(k)*tc).astype(np.uint8))),x-.42*s_,z-1.05*s_,s_*.46,h_,c.cam,y=y+.05*s_-h_,fl=36,L=(1,0),out=c.out,op=.95,key=-.1)
     n,col=dict(TJ=(26,(170,232,255)),PK=(26,(200,240,190)),QJ=(24,(150,214,255)),GK=(22,(150,220,255)),HAI=(34,(230,250,170)),CKD=(26,(226,246,170)),HSH=(26,(110,190,255)),CJG=(20,(190,240,255)),CJY=(30,(150,220,255)),KZ=(18,(150,215,255)),DG=(12,(120,190,255))).get(S,(0,None));r=np.random.RandomState(77)
